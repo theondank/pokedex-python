@@ -1,0 +1,80 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Pokédex{% endblock %}</title>
+  <link rel="icon" href="{% static 'pokedex/img/pokeball.svg' %}" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap">
+
+  <link rel="stylesheet" href="{% static 'pokedex/vendor/bootstrap/bootstrap.min.css' %}">
+  <link rel="stylesheet" href="{% static 'pokedex/css/types.css' %}">
+  <link rel="stylesheet" href="{% static 'pokedex/css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+  {% include "pokedex/includes/types_icons.html" %}
+  <a class="visually-hidden-focusable pk-skip" href="#contenu">Aller au contenu</a>
+
+  {% block navbar %}
+  <nav class="navbar navbar-expand-lg sticky-top pk-navbar" aria-label="Navigation principale">
+    <div class="container">
+      <a class="navbar-brand pk-brand" href="/">
+        <svg class="pk-logo" width="34" height="34" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <path class="pk-logo-top" d="M2 16a14 14 0 0 1 28 0Z"/>
+          <path class="pk-logo-bottom" d="M2 16a14 14 0 0 0 28 0Z"/>
+          <circle class="pk-logo-line" cx="16" cy="16" r="14"/>
+          <path class="pk-logo-line" d="M2 16h9.5M20.5 16H30"/>
+          <circle class="pk-logo-button pk-logo-line" cx="16" cy="16" r="4.5"/>
+        </svg>
+        <span>Pokédex</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#pk-nav"
+              aria-controls="pk-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="pk-nav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            {% with ns=request.resolver_match.namespace %}
+            <a class="nav-link{% if ns == 'pokedex' %} active{% endif %}" href="/"{% if ns == 'pokedex' %} aria-current="page"{% endif %}>Pokédex</a>
+            {% endwith %}
+          </li>
+          {# Lien équipes et combat : #}
+          <li class="nav-item">
+            <a class="nav-link disabled" aria-disabled="true">Équipes<span class="badge rounded-pill pk-soon">bientôt</span></a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link disabled" aria-disabled="true">Combat<span class="badge rounded-pill pk-soon">bientôt</span></a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  {% endblock %}
+
+  <main id="contenu" class="flex-grow-1">
+    {% block main %}
+    <div class="container py-4 py-lg-5">
+      {% block content %}{% endblock %}
+    </div>
+    {% endblock %}
+  </main>
+
+  {% block footer %}
+  <footer class="pk-footer">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
+      <p class="mb-0">Données : <a href="https://pokeapi.co/" target="_blank" rel="noopener">PokéAPI</a> - Projet Python EPSI B3 - 2026</p>
+      <p class="mb-0">Pokémon est une marque de Nintendo, Creatures et Game Freak.</p>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <script src="{% static 'pokedex/vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
