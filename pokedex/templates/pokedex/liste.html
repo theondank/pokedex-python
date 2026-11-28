@@ -1,0 +1,46 @@
+{% extends "pokedex/base.html" %}
+
+{% block title %}Pokédex{% endblock %}
+
+{% block content %}
+<header class="mb-4">
+  <h1 class="pk-page-title">Pokédex</h1>
+  <p class="pk-lead">{{ page.paginator.count }} Pokémon</p>
+</header>
+
+{% if page.object_list %}
+  <ul class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3 list-unstyled">
+    {% for pokemon in page.object_list %}
+      <li class="col">{% include "pokedex/includes/pokemon_card.html" %}</li>
+    {% endfor %}
+  </ul>
+
+  {% if page.has_other_pages %}
+  <nav class="mt-5" aria-label="Pagination">
+    <ul class="pagination justify-content-center flex-wrap">
+      {% if page.has_previous %}
+        <li class="page-item"><a class="page-link" href="{% querystring page=page.previous_page_number %}">Précédent</a></li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">Précédent</span></li>
+      {% endif %}
+
+      {% for numero in page.paginator.page_range %}
+        {% if numero == page.number %}
+          <li class="page-item active"><span class="page-link" aria-current="page">{{ numero }}</span></li>
+        {% else %}
+          <li class="page-item"><a class="page-link" href="{% querystring page=numero %}">{{ numero }}</a></li>
+        {% endif %}
+      {% endfor %}
+
+      {% if page.has_next %}
+        <li class="page-item"><a class="page-link" href="{% querystring page=page.next_page_number %}">Suivant</a></li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">Suivant</span></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+{% else %}
+  <p>Aucun Pokémon en base. Lance l'import : <code>python manage.py import_pokemon</code>.</p>
+{% endif %}
+{% endblock %}
