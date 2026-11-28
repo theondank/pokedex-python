@@ -143,17 +143,6 @@ h1, h2, h3, .h1, .h2, .h3 {
   font-weight: 600;
 }
 
-.pk-soon {
-  margin-left: 0.375rem;
-  padding: 0.2em 0.5em;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  color: var(--pk-ink-soft);
-  background-color: var(--pk-bg);
-  border: 1px solid var(--pk-line);
-  vertical-align: 0.15em;
-}
-
 /* Grand écran : l'onglet actif est souligné en rouge, posé sur la bordure de la barre. */
 @media (min-width: 992px) {
   .pk-navbar .nav-link.active::after {
