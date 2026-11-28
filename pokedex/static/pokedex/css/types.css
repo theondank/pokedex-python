@@ -1,0 +1,47 @@
+/* Palette des 18 types (nom anglais PokéAPI) : main = forte, light = claire, accent = détails, text = texte sur main. */
+
+.type-normal   { --type-main: #a4624a; --type-light: #f6e6bd; --type-accent: #315a7b; --type-text: #fff; }
+.type-fire     { --type-main: #de0000; --type-light: #ffeecd; --type-accent: #ff834a; --type-text: #fff; }
+.type-water    { --type-main: #224a6d; --type-light: #d7eef5; --type-accent: #7b7bb4; --type-text: #fff; }
+.type-electric { --type-main: #f6ac29; --type-light: #ffeed5; --type-accent: #edce5e; --type-text: #fff; }
+.type-grass    { --type-main: #73ac31; --type-light: #8fdf72; --type-accent: #3a7a53; --type-text: #fff; }
+.type-ice      { --type-main: #41a4e6; --type-light: #e8e8e8; --type-accent: #904fba; --type-text: #fff; }
+.type-fighting { --type-main: #9c6a6a; --type-light: #ffe6b4; --type-accent: #869c90; --type-text: #fff; }
+.type-poison   { --type-main: #62416a; --type-light: #e69cd5; --type-accent: #d84633; --type-text: #fff; }
+.type-ground   { --type-main: #4a3910; --type-light: #ffffff; --type-accent: #f6d520; --type-text: #fff; }
+.type-flying   { --type-main: #cd6ab4; --type-light: #72bccc; --type-accent: #252531; --type-text: #fff; }
+.type-psychic  { --type-main: #6a319c; --type-light: #ded5e6; --type-accent: #837b9c; --type-text: #fff; }
+.type-bug      { --type-main: #6ad531; --type-light: #eeeeff; --type-accent: #455f4a; --type-text: #fff; }
+.type-rock     { --type-main: #8b7341; --type-light: #b4b49c; --type-accent: #413931; --type-text: #fff; }
+.type-ghost    { --type-main: #5a4a9c; --type-light: #d5accd; --type-accent: #de5239; --type-text: #fff; }
+.type-dragon   { --type-main: #7383d5; --type-light: #ded5de; --type-accent: #ee9c39; --type-text: #fff; }
+.type-dark     { --type-main: #29314a; --type-light: #a49cac; --type-accent: #ddcc7a; --type-text: #fff; }
+.type-steel    { --type-main: #7b94a4; --type-light: #deeeff; --type-accent: #393951; --type-text: #fff; }
+.type-fairy    { --type-main: #ee6a7b; --type-light: #ffd5bd; --type-accent: #78ace3; --type-text: #fff; }
+
+/* Badge de type teinté + icône : {% include "pokedex/includes/type_badge.html" %} */
+.type-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.2em 0.75em 0.2em 0.2em;
+    border: 1px solid var(--type-accent);
+    border-radius: 999px;
+    background-color: var(--type-light);
+    color: #1c2230;
+    font-weight: 600;
+    font-size: 0.85em;
+    line-height: 1.4;
+}
+
+.type-badge-icon {
+    width: 1.4em;
+    height: 1.4em;
+    flex: none;
+}
+
+/* Zone teintée selon le type (fond de fiche, carte) : <div class="type-tint type-water"> */
+.type-tint {
+  background-color: var(--type-light);
+  border-color: var(--type-accent);
+}
