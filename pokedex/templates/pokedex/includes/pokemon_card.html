@@ -1,0 +1,23 @@
+{% comment %}
+Carte Pokémon de la grille.
+  pokemon : un Pokemon dont les types ont été préchargés dans pokemon.types_ordonnes (voir la vue liste)
+{% endcomment %}{% with principal=pokemon.types_ordonnes.0.type %}
+<a class="card poke-card type-{{ principal.nom }} h-100" href="/pokemon/{{ pokemon.id }}/">
+  <div class="strip">
+    <span>#{{ pokemon.id|stringformat:"03d" }}</span>
+    <span class="strip-type">
+      <svg class="strip-ico" aria-hidden="true" focusable="false"><use href="#type-icon-{{ principal.nom }}"></use></svg>{{ principal.nom_fr }}
+    </span>
+  </div>
+  <div class="art">
+    <svg class="wm" aria-hidden="true" focusable="false"><use href="#type-icon-{{ principal.nom }}"></use></svg>
+    <img src="{{ pokemon.artwork }}" alt="" width="140" height="140" loading="lazy">
+  </div>
+  <div class="card-body text-center pt-2">
+    <div class="name mb-2">{{ pokemon.nom_fr }}</div>
+    <div class="d-flex justify-content-center flex-wrap gap-2">
+      {% for pt in pokemon.types_ordonnes %}{% include "pokedex/includes/type_badge.html" with slug=pt.type.nom label=pt.type.nom_fr %}{% endfor %}
+    </div>
+  </div>
+</a>
+{% endwith %}
