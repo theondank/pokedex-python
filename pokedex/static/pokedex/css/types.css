@@ -1,15 +1,4 @@
-/*
- * Palette des 18 types Pokémon — source unique dans le code.
- *
- * Les classes utilisent le nom anglais du type renvoyé par PokéAPI :
- *   <span class="type-badge type-{{ type.name }}">{{ type.name_fr }}</span>
- 
- * Variables disponibles dans chaque classe .type-<nom> :
- *   --type-main    couleur forte, identité du type (fond des badges)
- *   --type-light   couleur claire (fonds, zones teintées)
- *   --type-accent  couleur d'accent (bordures, détails)
- *   --type-text    couleur du texte affiché sur --type-main
- */
+/* Palette des 18 types (nom anglais PokéAPI) : main = forte, light = claire, accent = détails, text = texte sur main. */
 
 .type-normal   { --type-main: #a4624a; --type-light: #f6e6bd; --type-accent: #315a7b; --type-text: #fff; }
 .type-fire     { --type-main: #de0000; --type-light: #ffeecd; --type-accent: #ff834a; --type-text: #fff; }
@@ -30,16 +19,25 @@
 .type-steel    { --type-main: #7b94a4; --type-light: #deeeff; --type-accent: #393951; --type-text: #fff; }
 .type-fairy    { --type-main: #ee6a7b; --type-light: #ffd5bd; --type-accent: #78ace3; --type-text: #fff; }
 
-/* Badge de type : <span class="type-badge type-fire">Feu</span> */
+/* Badge de type teinté + icône : {% include "pokedex/includes/type_badge.html" %} */
 .type-badge {
-  display: inline-block;
-  padding: 0.25em 0.75em;
-  border-radius: 999px;
-  background-color: var(--type-main);
-  color: var(--type-text);
-  font-weight: 600;
-  font-size: 0.85em;
-  line-height: 1.4;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0.2em 0.75em 0.2em 0.2em;
+    border: 1px solid var(--type-accent);
+    border-radius: 999px;
+    background-color: var(--type-light);
+    color: #1c2230;
+    font-weight: 600;
+    font-size: 0.85em;
+    line-height: 1.4;
+}
+
+.type-badge-icon {
+    width: 1.4em;
+    height: 1.4em;
+    flex: none;
 }
 
 /* Zone teintée selon le type (fond de fiche, carte) : <div class="type-tint type-water"> */

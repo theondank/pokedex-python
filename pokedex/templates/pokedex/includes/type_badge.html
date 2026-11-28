@@ -1,0 +1,6 @@
+{% comment %}
+Badge de type, couleurs dans css/types.css.
+  slug  : nom anglais PokéAPI (fire, water…)
+  label : nom affiché en français (Feu, Eau…)
+Usage : {% include "pokedex/includes/type_badge.html" with slug=type.slug label=type.label %}
+{% endcomment %}<span class="type-badge type-{{ slug }}"><svg class="type-badge-icon" aria-hidden="true" focusable="false"><use href="#type-icon-{{ slug }}"></use></svg>{{ label }}</span>
