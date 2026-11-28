@@ -38,20 +38,19 @@
       </button>
 
       <div class="collapse navbar-collapse" id="pk-nav">
+        {% with path=request.path ns=request.resolver_match.namespace %}
         <ul class="navbar-nav ms-auto">
           <li class="nav-item">
-            {% with ns=request.resolver_match.namespace %}
             <a class="nav-link{% if ns == 'pokedex' %} active{% endif %}" href="/"{% if ns == 'pokedex' %} aria-current="page"{% endif %}>Pokédex</a>
-            {% endwith %}
-          </li>
-          {# Lien équipes et combat : #}
-          <li class="nav-item">
-            <a class="nav-link disabled" aria-disabled="true">Équipes<span class="badge rounded-pill pk-soon">bientôt</span></a>
           </li>
           <li class="nav-item">
-            <a class="nav-link disabled" aria-disabled="true">Combat<span class="badge rounded-pill pk-soon">bientôt</span></a>
+            <a class="nav-link{% if path|slice:':9' == '/equipes/' %} active{% endif %}" href="/equipes/"{% if path|slice:':9' == '/equipes/' %} aria-current="page"{% endif %}>Équipes</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link{% if path|slice:':8' == '/combat/' %} active{% endif %}" href="/combat/"{% if path|slice:':8' == '/combat/' %} aria-current="page"{% endif %}>Combat</a>
           </li>
         </ul>
+        {% endwith %}
       </div>
     </div>
   </nav>
