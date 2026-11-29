@@ -351,6 +351,120 @@ h1, h2, h3, .h1, .h2, .h3 {
   text-align: center;
 }
 
+/* ---------- Recherche : suggestions en direct ---------- */
+
+.pk-recherche-champ {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Alignée à droite du champ : sur grand écran, la liste s'ouvre vers la gauche sans sortir de la page */
+.pk-suggestions {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 1060;
+  width: max(100%, 21rem);
+  max-height: min(26rem, 70vh);
+  margin: 0;
+  padding: 0.35rem;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--pk-line);
+  border-radius: var(--pk-radius);
+  background: var(--pk-surface);
+  box-shadow: 0 12px 28px rgba(28, 34, 48, 0.16);
+}
+
+.pk-suggestion {
+  display: grid;
+  grid-template-columns: 3rem 3.4rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.6rem 0.2rem 0.2rem;
+  border-radius: 0.5rem;
+  color: var(--pk-ink);
+  text-decoration: none;
+}
+
+/* Les sprites des jeux ont beaucoup de marge transparente : on les agrandit sans flou */
+.pk-suggestion img {
+  width: 3rem;
+  height: 3rem;
+  image-rendering: pixelated;
+  transform: scale(1.3);
+}
+
+.pk-suggestion-numero {
+  color: var(--pk-ink-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pk-suggestion-nom {
+  display: grid;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.pk-suggestion-nom > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pk-suggestion-nom small {
+  color: var(--pk-ink-soft);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+/* Partie du nom qui correspond à la saisie */
+.pk-suggestions mark {
+  padding: 0;
+  background: none;
+  color: var(--pk-red-btn-text);
+  font-weight: 700;
+}
+
+.pk-suggestions-tous {
+  display: block;
+  margin-top: 0.25rem;
+  padding: 0.55rem 0.6rem;
+  border-top: 1px solid var(--pk-line);
+  border-radius: 0 0 0.5rem 0.5rem;
+  color: var(--pk-red-btn-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pk-suggestions-vide {
+  padding: 0.75rem 0.6rem;
+  color: var(--pk-ink-soft);
+  font-size: 0.9rem;
+}
+
+/* Survol à la souris et option choisie au clavier : même apparence */
+.pk-suggestion:hover,
+.pk-suggestions-tous:hover,
+[aria-selected="true"] > .pk-suggestion,
+[aria-selected="true"] > .pk-suggestions-tous {
+  background: var(--pk-bg);
+}
+
+[aria-selected="true"] > .pk-suggestion,
+[aria-selected="true"] > .pk-suggestions-tous {
+  outline: 2px solid var(--pk-ink);
+  outline-offset: -2px;
+}
+
+@media (max-width: 991.98px) {
+  .pk-suggestions { left: 0; width: 100%; }
+}
+
 /* ---------- Fiche Pokémon : fiche de spécimen ---------- */
 
 .pk-retour {
