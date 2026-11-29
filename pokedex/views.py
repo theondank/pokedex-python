@@ -114,6 +114,12 @@ def liste(request):
     return render(request, "pokedex/liste.html", {"page": page, "q":q})
 
 
+def artwork_shiny(pokemon):
+    if pokemon.artwork:
+        return pokemon.artwork.replace("/official-artwork/", "/official-artwork/shiny/")
+    return pokemon.sprite_shiny
+
+
 def fiche(request, pokemon_id):
     pokemon = get_object_or_404(
         Pokemon.objects.prefetch_related(
@@ -142,4 +148,5 @@ def fiche(request, pokemon_id):
         "taille_humain": TAILLE_HUMAIN,
         "precedent": precedent,
         "suivant": suivant,
+        "artwork_shiny": artwork_shiny(pokemon),
     })

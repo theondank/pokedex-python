@@ -25,11 +25,31 @@
 <article class="pk-fiche type-{{ principal.nom }}" aria-labelledby="nom-pokemon">
 
   <header class="pk-fiche-hero">
-    <figure class="pk-plaque">
-      <span class="pk-plaque-numero" aria-hidden="true">{{ pokemon.id|stringformat:"03d" }}</span>
-      <svg class="pk-plaque-icone" aria-hidden="true" focusable="false"><use href="#type-icon-{{ principal.nom }}"></use></svg>
-      <img class="pk-plaque-art" src="{{ pokemon.artwork|default:pokemon.sprite }}" alt="" width="320" height="320">
-    </figure>
+    <div class="pk-planche">
+      <figure class="pk-plaque">
+        <span class="pk-plaque-numero" aria-hidden="true">{{ pokemon.id|stringformat:"03d" }}</span>
+        <svg class="pk-plaque-icone" aria-hidden="true" focusable="false"><use href="#type-icon-{{ principal.nom }}"></use></svg>
+        <img class="pk-plaque-art pk-art-normal" src="{{ pokemon.artwork|default:pokemon.sprite }}" alt="" width="320" height="320">
+        {% if artwork_shiny %}
+          <img class="pk-plaque-art pk-art-shiny" src="{{ artwork_shiny }}" alt="" width="320" height="320" decoding="async">
+          <div class="pk-eclat" aria-hidden="true">
+            {% for etoile in "123456" %}<svg viewBox="0 0 24 24"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z"/></svg>{% endfor %}
+          </div>
+        {% endif %}
+      </figure>
+
+      {% if artwork_shiny %}
+        <fieldset class="pk-variante">
+          <legend class="visually-hidden">Apparence de {{ pokemon.nom_fr }}</legend>
+          <input class="visually-hidden" type="radio" name="variante" id="variante-normal" checked>
+          <label for="variante-normal">Normal</label>
+          <input class="visually-hidden" type="radio" name="variante" id="variante-shiny">
+          <label for="variante-shiny">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12Z"/></svg>Shiny
+          </label>
+        </fieldset>
+      {% endif %}
+    </div>
 
     <div class="pk-identite">
       <p class="pk-catalogue">N° {{ pokemon.id|stringformat:"03d" }} · Génération {{ pokemon.generation }}{% if region %} · {{ region }}{% endif %}</p>
