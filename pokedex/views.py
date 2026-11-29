@@ -1,7 +1,7 @@
 import math
 
 from django.core.paginator import Paginator
-from django.db.models import Avg, Case, Count, F, Prefetch, Q, When
+from django.db.models import Avg, Case, Count, F, Max, Prefetch, Q, When
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -10,7 +10,6 @@ from .models import Pokemon, PokemonAbility, PokemonType, Type, TypeEffectivenes
 
 SUGGESTIONS_MAX = 8
 POKEMONS_PAR_PAGE = 24
-STAT_MAX = 255
 PALIERS_SENSIBILITE = {
     "faiblesses": [(4, "×4"), (2, "×2")],
     "resistances": [(0.5, "×½"), (0.25, "×¼")],
@@ -68,6 +67,7 @@ def statistiques(pokemon):
     agregats = Pokemon.objects.aggregate(
         nb=Count("id"),
         **{f"moy_{champ}": Avg(champ) for champ, _ in STATS},
+        **{f"max_{champ}": Max(champ) for champ, _ in STATS},
         **{
             f"sous_{champ}": Count("id", filter=Q(**{f"{champ}__lt": getattr(pokemon, champ)}))
             for champ, _ in STATS
@@ -78,13 +78,16 @@ def statistiques(pokemon):
     for champ, libelle in STATS:
         valeur = getattr(pokemon, champ)
         moyenne = agregats[f"moy_{champ}"] or 0
+        maximum = agregats[f"max_{champ}"] or 1
         stats.append({
             "libelle": libelle,
             "valeur": valeur,
-            "pourcentage": round(valeur * 100 / STAT_MAX),
+            "maximum": maximum,
+            "pourcentage": round(valeur * 100 / maximum),
             "moyenne": round(moyenne),
-            "pourcentage_moyenne": round(moyenne * 100 / STAT_MAX),
+            "pourcentage_moyenne": round(moyenne * 100 / maximum),
             "depasse": round(agregats[f"sous_{champ}"] * 100 / nb),
+            "plus_faible": agregats[f"sous_{champ}"] == 0,
         })
     return stats, nb
 
@@ -93,7 +96,7 @@ def rang_total(total, nb):
     plus_faibles = Pokemon.objects.annotate(
         total_stats=expression_stat_totale()
     ).filter(total_stats__lt=total).count()
-    return round(plus_faibles * 100 / nb)
+    return round(plus_faibles * 100 / nb), plus_faibles == 0
 
 
 def gabarit(pokemon):
@@ -189,13 +192,14 @@ def fiche(request, pokemon_id):
     suivant = Pokemon.objects.filter(id__gt=pokemon.id).order_by("id").only("id", "nom_fr").first()
     stats, nb_pokemons = statistiques(pokemon)
     total = sum(stat["valeur"] for stat in stats)
+    total_depasse, total_plus_faible = rang_total(total, nb_pokemons)
     return render(request, "pokedex/fiche.html", {
         "pokemon": pokemon,
         "stats": stats,
         "total": total,
-        "total_depasse": rang_total(total, nb_pokemons),
+        "total_depasse": total_depasse,
+        "total_plus_faible": total_plus_faible,
         "point_fort": max(stats, key=lambda stat: stat["valeur"]),
-        "stat_max": STAT_MAX,
         "region": REGIONS.get(pokemon.generation, ""),
         "gabarit": gabarit(pokemon),
         "taille_humain": TAILLE_HUMAIN,

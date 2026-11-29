@@ -139,6 +139,16 @@ h1, h2, h3, .h1, .h2, .h3 {
   font-weight: 500;
 }
 
+/* Focus clavier : le même contour foncé que les cartes, au lieu de l'anneau bleu de Bootstrap */
+.pk-brand:focus-visible,
+.pk-navbar .nav-link:focus-visible,
+.pk-navbar .navbar-toggler:focus-visible {
+  outline: 3px solid var(--pk-ink);
+  outline-offset: 2px;
+  border-radius: var(--bs-border-radius);
+  box-shadow: none;
+}
+
 .pk-navbar .nav-link.active {
   font-weight: 600;
 }
@@ -299,6 +309,12 @@ h1, h2, h3, .h1, .h2, .h3 {
   width: 140px;
   height: 140px;
   object-fit: contain;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.poke-card:hover .art img,
+.poke-card:focus-visible .art img {
+  transform: scale(1.06);
 }
 
 .poke-card .art .wm {
@@ -316,7 +332,70 @@ h1, h2, h3, .h1, .h2, .h3 {
   font-size: 1.15rem;
 }
 
+/* ---------- Filtre par type ---------- */
+
+.pk-filtres ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pk-filtre {
+  display: inline-flex;
+  border-radius: 999px;
+  color: var(--pk-ink);
+  font-size: 0.9375rem;
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.pk-filtre .type-badge {
+  font-size: 1em;
+}
+
+.pk-filtre-tous {
+  align-items: center;
+  padding: 0.2em 0.95em;
+  border: 1px solid var(--pk-line);
+  background: var(--pk-surface);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pk-filtre:hover {
+  color: var(--pk-ink);
+  transform: translateY(-1px);
+}
+
+.pk-filtre--actif .type-badge,
+.pk-filtre-tous.pk-filtre--actif {
+  border-color: var(--pk-ink);
+  box-shadow: 0 0 0 1px var(--pk-ink), 0 3px 0 1px var(--pk-ink);
+}
+
+.pk-filtre-tous.pk-filtre--actif {
+  background: var(--pk-ink);
+  color: #fff;
+}
+
+.pk-filtre:focus-visible {
+  outline: 3px solid var(--pk-ink);
+  outline-offset: 3px;
+}
+
 /* ---------- Pagination ---------- */
+
+/* Sur grand écran, le total est inutile : tous les numéros sont visibles */
+.pk-page-total { display: none; }
+
+@media (max-width: 575.98px) {
+  /* Sur mobile : Précédent, « 3 / 11 », Suivant, sur une seule ligne */
+  .pagination .pk-page-autre { display: none; }
+  .pk-page-total { display: inline; }
+}
 
 /* Boutons séparés aux coins arrondis, comme .btn ; page en cours en rouge des boutons. */
 .pagination {
@@ -483,6 +562,19 @@ h1, h2, h3, .h1, .h2, .h3 {
   margin-bottom: 1.5rem;
 }
 
+/* Sur mobile, les deux boutons se partagent la largeur au lieu de s'empiler */
+@media (max-width: 575.98px) {
+  .pk-voisins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+  .pk-voisins .btn { padding: 0.4rem 0.5rem; font-size: 0.875rem; }
+}
+
+/* Le haut de la page prend la teinte du type principal, puis revient au fond neutre */
+.pk-page-fiche {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--type-light) 30%, var(--pk-bg)), var(--pk-bg) 42rem) no-repeat,
+    var(--pk-bg);
+}
+
 /* Planche : artwork sur fond teinté, numéro d'inventaire en filigrane */
 .pk-fiche-hero {
   display: grid;
@@ -571,7 +663,7 @@ h1, h2, h3, .h1, .h2, .h3 {
 #variante-shiny:checked + label { color: var(--pk-red-btn-text); }
 
 .pk-variante input:focus-visible + label {
-  outline: 3px solid var(--bs-focus-ring-color);
+  outline: 3px solid var(--pk-ink);
   outline-offset: 2px;
 }
 
@@ -751,13 +843,21 @@ h1, h2, h3, .h1, .h2, .h3 {
 .pk-humain { width: auto; flex: none; fill: #b9c1ce; }
 
 .pk-silhouette {
+  flex: none;
   width: auto;
-  max-width: 55%;
-  object-fit: contain;
-  object-position: bottom;
   filter: brightness(0);
   opacity: 0.8;
 }
+
+/* Sans JavaScript : l'image d'origine, contenue dans sa place */
+img.pk-silhouette {
+  max-width: 55%;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+/* Avec JavaScript : la silhouette recadrée, à sa taille exacte (gabarit.js) */
+canvas.pk-silhouette { max-width: none; }
 
 .pk-gabarit-legende {
   display: flex;
@@ -788,7 +888,7 @@ h1, h2, h3, .h1, .h2, .h3 {
 
 .pk-stat {
   display: grid;
-  grid-template-columns: 6.5rem 2.75rem minmax(0, 1fr) 7rem;
+  grid-template-columns: 6.5rem 2.75rem minmax(0, 1fr) 10rem;
   align-items: center;
   gap: 1rem;
   padding: 0.45rem 0.6rem;
@@ -953,9 +1053,34 @@ h1, h2, h3, .h1, .h2, .h3 {
 }
 
 @media (max-width: 575.98px) {
-  .pk-stat { grid-template-columns: 5.5rem 2.5rem minmax(0, 1fr); gap: 0.25rem 0.75rem; }
-  .pk-stat-rang { grid-column: 3; text-align: left; }
+  /* Libellé, rang et valeur sur une ligne ; la barre en dessous, sur toute la largeur */
+  .pk-stat {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "libelle rang valeur"
+      "barre barre barre";
+    gap: 0.45rem 0.75rem;
+    padding: 0.6rem;
+  }
+
+  .pk-stat dt { grid-area: libelle; white-space: nowrap; }
+  .pk-stat-valeur { grid-area: valeur; min-width: 2.25rem; }
+  .pk-stat-barre { grid-area: barre; }
+  .pk-stat-rang { grid-area: rang; font-size: 0.8rem; }
   .pk-gabarit-sujets { gap: 1.5rem; }
+}
+
+/* Très petits écrans : le rang passe sous la barre pour laisser la place au libellé */
+@media (max-width: 359.98px) {
+  .pk-stat {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "libelle valeur"
+      "barre barre"
+      "rang rang";
+  }
+
+  .pk-stat-rang { text-align: left; }
 }
 
 /* ---------- Pied de page ---------- */
@@ -981,4 +1106,15 @@ h1, h2, h3, .h1, .h2, .h3 {
 
   .pk-plaque-art { transition: none; }
   .pk-planche:has(#variante-shiny:checked) .pk-eclat svg { animation: none; }
+
+  .poke-card,
+  .poke-card .art img { transition: none; }
+
+  .poke-card:hover,
+  .poke-card:focus-visible,
+  .poke-card:hover .art img,
+  .poke-card:focus-visible .art img { transform: none; }
+
+  .pk-filtre { transition: none; }
+  .pk-filtre:hover { transform: none; }
 }
