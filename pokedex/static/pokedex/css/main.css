@@ -412,9 +412,82 @@ h1, h2, h3, .h1, .h2, .h3 {
 
 .pk-plaque-art {
   position: relative;
+  grid-area: 1 / 1;
   width: 86%;
   height: auto;
   filter: drop-shadow(0 14px 18px rgba(28, 34, 48, 0.2));
+  transition: opacity 0.35s ease;
+}
+
+/* Variante shiny : les deux artworks se superposent, les radios choisissent lequel est visible */
+.pk-art-shiny { opacity: 0; }
+
+.pk-planche:has(#variante-shiny:checked) .pk-art-shiny { opacity: 1; }
+.pk-planche:has(#variante-shiny:checked) .pk-art-normal { opacity: 0; }
+
+.pk-variante {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-top: 1rem;
+  padding: 0.25rem;
+  border: 1px solid var(--pk-line);
+  border-radius: 999px;
+  background: var(--pk-bg);
+}
+
+.pk-variante label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  color: var(--pk-ink-soft);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pk-variante svg { width: 1em; height: 1em; fill: currentColor; }
+
+.pk-variante input:checked + label {
+  background: var(--pk-surface);
+  color: var(--pk-ink);
+  box-shadow: 0 1px 3px rgba(28, 34, 48, 0.18);
+}
+
+#variante-shiny:checked + label { color: var(--pk-red-btn-text); }
+
+.pk-variante input:focus-visible + label {
+  outline: 3px solid var(--bs-focus-ring-color);
+  outline-offset: 2px;
+}
+
+/* Éclat : 6 étoiles jouées en gerbe à chaque passage en shiny */
+.pk-eclat { position: absolute; inset: 0; pointer-events: none; }
+
+.pk-eclat svg {
+  position: absolute;
+  width: 1.6rem;
+  height: 1.6rem;
+  opacity: 0;
+  fill: #ffd84a;
+  stroke: #b8860b;
+}
+
+.pk-eclat svg:nth-child(1) { left: 22%; top: 24%; --delai: 0s; }
+.pk-eclat svg:nth-child(2) { left: 70%; top: 18%; --delai: 0.08s; width: 1.1rem; }
+.pk-eclat svg:nth-child(3) { left: 80%; top: 55%; --delai: 0.16s; }
+.pk-eclat svg:nth-child(4) { left: 58%; top: 78%; --delai: 0.24s; width: 1.1rem; }
+.pk-eclat svg:nth-child(5) { left: 18%; top: 66%; --delai: 0.32s; }
+.pk-eclat svg:nth-child(6) { left: 42%; top: 10%; --delai: 0.4s; width: 0.9rem; }
+
+.pk-planche:has(#variante-shiny:checked) .pk-eclat svg {
+  animation: pk-eclat 0.8s ease-out var(--delai) both;
+}
+
+@keyframes pk-eclat {
+  0%   { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  40%  { opacity: 1; transform: scale(1.15) rotate(45deg); }
+  100% { opacity: 0; transform: scale(0.6) rotate(90deg); }
 }
 
 .pk-catalogue {
@@ -696,4 +769,7 @@ h1, h2, h3, .h1, .h2, .h3 {
   .pk-brand:focus-visible .pk-logo {
     animation: none;
   }
+
+  .pk-plaque-art { transition: none; }
+  .pk-planche:has(#variante-shiny:checked) .pk-eclat svg { animation: none; }
 }
