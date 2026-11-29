@@ -361,6 +361,14 @@ h1, h2, h3, .h1, .h2, .h3 {
 
 .pk-retour:hover { color: var(--pk-ink); text-decoration: underline; }
 
+.pk-voisins {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+
 /* Planche : artwork sur fond teinté, numéro d'inventaire en filigrane */
 .pk-fiche-hero {
   display: grid;

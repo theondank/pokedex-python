@@ -117,6 +117,8 @@ def fiche(request, pokemon_id):
         ),
         pk=pokemon_id,
     )
+    precedent = Pokemon.objects.filter(id__lt=pokemon.id).order_by("-id").only("id", "nom_fr").first()
+    suivant = Pokemon.objects.filter(id__gt=pokemon.id).order_by("id").only("id", "nom_fr").first()
     stats, nb_pokemons = statistiques(pokemon)
     total = sum(stat["valeur"] for stat in stats)
     return render(request, "pokedex/fiche.html", {
@@ -129,4 +131,6 @@ def fiche(request, pokemon_id):
         "region": REGIONS.get(pokemon.generation, ""),
         "gabarit": gabarit(pokemon),
         "taille_humain": TAILLE_HUMAIN,
+        "precedent": precedent,
+        "suivant": suivant,
     })
