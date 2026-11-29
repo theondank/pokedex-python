@@ -851,6 +851,27 @@ h1, h2, h3, .h1, .h2, .h3 {
   vertical-align: -0.12em;
 }
 
+/* Page 404 : la planche d'une fiche, vide, comme un emplacement de collection sans spécimen */
+.pk-plaque-vide {
+  border: 2px dashed #c3cad6;
+  background: var(--pk-surface);
+}
+
+.pk-plaque-vide .pk-plaque-numero { color: #c3cad6; opacity: 1; }
+
+.pk-introuvable-signe {
+  color: #c3cad6;
+  font-size: clamp(7rem, 16vw, 11rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pk-introuvable-texte {
+  max-width: 52ch;
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+}
+
 /* Sensibilités aux types : trois colonnes, une couleur par nature de dégâts */
 .pk-sensibilites { grid-column: 1 / -1; }
 

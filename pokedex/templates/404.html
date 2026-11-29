@@ -1,0 +1,25 @@
+{% extends "pokedex/base.html" %}
+
+{% block title %}Page introuvable · Pokédex{% endblock %}
+
+{% block content %}
+<p class="mb-4"><a class="pk-retour" href="{% url 'pokedex:liste' %}">← Retour au Pokédex</a></p>
+
+<section class="pk-fiche-hero pk-introuvable" aria-labelledby="titre-introuvable">
+  <figure class="pk-plaque pk-plaque-vide" aria-hidden="true">
+    <span class="pk-plaque-numero">404</span>
+    <span class="pk-introuvable-signe">?</span>
+  </figure>
+
+  <div class="pk-identite">
+    <p class="pk-catalogue">Erreur 404 · {{ request_path }}</p>
+    <h1 class="pk-nom" id="titre-introuvable">Spécimen introuvable</h1>
+    <p class="pk-introuvable-texte">Aucune fiche ne correspond à cette adresse. Le Pokédex recense les 251 Pokémon de Kanto et de Johto, numérotés de 1 à 251.</p>
+    <p class="pk-introuvable-texte">Tu peux aussi chercher un Pokémon par son nom ou son numéro dans la barre en haut de la page.</p>
+    <div class="pk-actions">
+      <a class="btn btn-primary" href="{% url 'pokedex:liste' %}">Voir tout le Pokédex</a>
+      <a class="btn btn-outline-primary" href="{% url 'pokedex:fiche' 1 %}">Commencer par le N° 001</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
