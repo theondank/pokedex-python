@@ -138,6 +138,10 @@
       </dl>
       <p class="pk-legende"><span class="pk-legende-trait" aria-hidden="true"></span>Trait vertical : moyenne des 251 Pokémon. Pourcentage : part du Pokédex qui a une valeur plus faible.</p>
     </section>
+
+    {% if sensibilites %}
+      {% include "pokedex/includes/sensibilites.html" %}
+    {% endif %}
   </div>
 </article>
 {% endwith %}

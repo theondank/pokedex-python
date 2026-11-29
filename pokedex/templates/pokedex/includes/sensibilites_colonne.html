@@ -1,0 +1,15 @@
+<div class="pk-sens-colonne pk-sens-{{ nature }}">
+  <h3 class="pk-sens-titre">{{ titre }}</h3>
+  {% for multiplicateur, types in groupes %}
+    <div class="pk-sens-ligne">
+      <span class="pk-sens-mult{% if multiplicateur == '×4' or multiplicateur == '×¼' %} pk-sens-fort{% endif %}">{{ multiplicateur }}<span class="visually-hidden"> dégâts</span></span>
+      <ul class="pk-sens-types">
+        {% for type in types %}
+          <li>{% include "pokedex/includes/type_badge.html" with slug=type.nom label=type.nom_fr %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% empty %}
+    <p class="pk-sens-aucune">Aucune</p>
+  {% endfor %}
+</div>
