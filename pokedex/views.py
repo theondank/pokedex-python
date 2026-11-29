@@ -1,16 +1,21 @@
 import math
 
 from django.core.paginator import Paginator
-from django.db.models import Avg, Case , Count, F, Prefetch, Q, When
-from django.shortcuts import get_object_or_404, render, redirect
+from django.db.models import Avg, Case, Count, F, Prefetch, Q, When
 from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from .models import Pokemon, PokemonAbility, PokemonType
+from .models import Pokemon, PokemonAbility, PokemonType, TypeEffectiveness
 
-SUGGESTIONS_MAX = 8     
+SUGGESTIONS_MAX = 8
 POKEMONS_PAR_PAGE = 24
 STAT_MAX = 255
+PALIERS_SENSIBILITE = {
+    "faiblesses": [(4, "×4"), (2, "×2")],
+    "resistances": [(0.5, "×½"), (0.25, "×¼")],
+    "immunites": [(0, "×0")],
+}
 
 STATS = [
     ("hp", "PV"),
@@ -154,6 +159,7 @@ def fiche(request, pokemon_id):
         "precedent": precedent,
         "suivant": suivant,
         "artwork_shiny": artwork_shiny(pokemon),
+        "sensibilites": sensibilites(pokemon),
     })
 
 
@@ -182,3 +188,26 @@ def recherche_api(request):
         for pokemon in pokemons
     ]
     return JsonResponse({"resultats": resultats})
+
+
+def sensibilites(pokemon):
+    types_defense = [pt.type for pt in pokemon.types_ordonnes]
+    relations = TypeEffectiveness.objects.filter(
+        defending_type__in=types_defense
+    ).select_related("attacking_type")
+
+    produits = {}
+    attaquants = {}
+    for relation in relations:
+        attaquant = relation.attacking_type
+        produits[attaquant.id] = produits.get(attaquant.id, 1) * relation.multiplier
+        attaquants[attaquant.id] = attaquant
+
+    resultat = {}
+    for nature, paliers in PALIERS_SENSIBILITE.items():
+        resultat[nature] = []
+        for valeur, libelle in paliers:
+            types = [attaquants[i] for i, produit in produits.items() if produit == valeur]
+            if types:
+                resultat[nature].append((libelle, sorted(types, key=lambda t: t.nom_fr)))
+    return resultat
