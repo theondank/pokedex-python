@@ -2,9 +2,10 @@ import math
 
 from django.core.paginator import Paginator
 from django.db.models import Avg, Count, F, Prefetch, Q
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, render, redirect
 
 from .models import Pokemon, PokemonAbility, PokemonType
+
 
 POKEMONS_PAR_PAGE = 24
 STAT_MAX = 255
@@ -100,9 +101,17 @@ def gabarit(pokemon):
 
 
 def liste(request):
+    q = request.GET.get("q", "").strip()
     pokemons = Pokemon.objects.order_by("id").prefetch_related(prefetch_types())
+    if q:
+        filtre = Q(nom_fr__icontains=q) | Q(nom__icontains=q)
+        if q.isdecimal():
+            filtre |= Q(id=int(q))
+        pokemons = pokemons.filter(filtre)
     page = Paginator(pokemons, POKEMONS_PAR_PAGE).get_page(request.GET.get("page"))
-    return render(request, "pokedex/liste.html", {"page": page})
+    if q and page.paginator.count == 1:
+        return redirect("pokedex:fiche", pokemon_id=page.object_list[0].id)
+    return render(request, "pokedex/liste.html", {"page": page, "q":q})
 
 
 def fiche(request, pokemon_id):

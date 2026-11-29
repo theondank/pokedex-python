@@ -51,6 +51,12 @@
           </li>
         </ul>
         {% endwith %}
+        <form class="d-flex ms-lg-3 mt-2 mt-lg-0" action="{% url 'pokedex:liste' %}" method="get" role="search">
+          <label class="visually-hidden" for="pk-recherche">Rechercher un Pokémon</label>
+          <input class="form-control" type="search" id="pk-recherche" name="q"
+                 value="{{ request.GET.q }}" placeholder="Nom ou numéro" required>
+          <button class="btn btn-primary ms-2" type="submit">Rechercher</button>
+        </form>
       </div>
     </div>
   </nav>

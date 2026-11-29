@@ -5,7 +5,11 @@
 {% block content %}
 <header class="mb-4">
   <h1 class="pk-page-title">Pokédex</h1>
-  <p class="pk-lead">{{ page.paginator.count }} Pokémon</p>
+  {% if q %}
+    <p class="pk-lead">{{ page.paginator.count }} résultat{{ page.paginator.count|pluralize }} pour « {{ q }} » · <a href="{% url 'pokedex:liste' %}">Voir tout le Pokédex</a></p>
+  {% else %}
+    <p class="pk-lead">{{ page.paginator.count }} Pokémon</p>
+  {% endif %}
 </header>
 
 {% if page.object_list %}
@@ -41,6 +45,12 @@
   </nav>
   {% endif %}
 {% else %}
-  <p>Aucun Pokémon en base. Lance l'import : <code>python manage.py import_pokemon</code>.</p>
+  {% if q %}
+    <p>Aucun Pokémon trouvé pour « {{ q }} ».</p>
+    <p><a href="{% url 'pokedex:liste' %}">Voir tout le Pokédex</a></p>
+  {% else %}
+  
+    <p>Aucun Pokémon en base. Lance l'import : <code>python manage.py import_pokemon</code>.</p>
+  {% endif %}
 {% endif %}
 {% endblock %}
