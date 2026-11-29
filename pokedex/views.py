@@ -1,12 +1,14 @@
 import math
 
 from django.core.paginator import Paginator
-from django.db.models import Avg, Count, F, Prefetch, Q
+from django.db.models import Avg, Case , Count, F, Prefetch, Q, When
 from django.shortcuts import get_object_or_404, render, redirect
+from django.http import JsonResponse
+from django.urls import reverse
 
 from .models import Pokemon, PokemonAbility, PokemonType
 
-
+SUGGESTIONS_MAX = 8     
 POKEMONS_PAR_PAGE = 24
 STAT_MAX = 255
 
@@ -100,14 +102,18 @@ def gabarit(pokemon):
     }
 
 
+def filtre_recherche(q):
+    filtre = Q(nom_fr__icontains=q) | Q(nom__icontains=q)
+    if q.isdecimal():
+        filtre |= Q(id=int(q))
+    return filtre
+
+
 def liste(request):
     q = request.GET.get("q", "").strip()
     pokemons = Pokemon.objects.order_by("id").prefetch_related(prefetch_types())
     if q:
-        filtre = Q(nom_fr__icontains=q) | Q(nom__icontains=q)
-        if q.isdecimal():
-            filtre |= Q(id=int(q))
-        pokemons = pokemons.filter(filtre)
+        pokemons = pokemons.filter(filtre_recherche(q))
     page = Paginator(pokemons, POKEMONS_PAR_PAGE).get_page(request.GET.get("page"))
     if q and page.paginator.count == 1:
         return redirect("pokedex:fiche", pokemon_id=page.object_list[0].id)
@@ -118,7 +124,6 @@ def artwork_shiny(pokemon):
     if pokemon.artwork:
         return pokemon.artwork.replace("/official-artwork/", "/official-artwork/shiny/")
     return pokemon.sprite_shiny
-
 
 def fiche(request, pokemon_id):
     pokemon = get_object_or_404(
@@ -150,3 +155,30 @@ def fiche(request, pokemon_id):
         "suivant": suivant,
         "artwork_shiny": artwork_shiny(pokemon),
     })
+
+
+def recherche_api(request):
+    q = request.GET.get("q", "").strip()
+    if not q:
+        return JsonResponse({"resultats": []})
+    pokemons = (
+        Pokemon.objects.filter(filtre_recherche(q))
+        .annotate(rang=Case(
+            When(nom_fr__iexact=q, then=0),
+            When(nom_fr__istartswith=q, then=1),
+            default=2,
+        ))
+        .order_by("rang", "id")
+        .only("id", "nom_fr", "nom", "sprite")[:SUGGESTIONS_MAX]
+    )
+    resultats = [
+        {
+            "id": pokemon.id,
+            "nom_fr": pokemon.nom_fr,
+            "nom": pokemon.nom,
+            "sprite": pokemon.sprite,
+            "url": reverse("pokedex:fiche", args=[pokemon.id]),
+        }
+        for pokemon in pokemons
+    ]
+    return JsonResponse({"resultats": resultats})
