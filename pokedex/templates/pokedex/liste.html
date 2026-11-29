@@ -3,14 +3,54 @@
 {% block title %}Pokédex{% endblock %}
 
 {% block content %}
-<header class="mb-4">
-  <h1 class="pk-page-title">Pokédex</h1>
-  {% if q %}
-    <p class="pk-lead">{{ page.paginator.count }} résultat{{ page.paginator.count|pluralize }} pour « {{ q }} » · <a href="{% url 'pokedex:liste' %}">Voir tout le Pokédex</a></p>
-  {% else %}
-    <p class="pk-lead">{{ page.paginator.count }} Pokémon</p>
-  {% endif %}
+<header class="mb-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <h1 class="pk-page-title">Pokédex</h1>
+    {% if q %}
+      <p class="pk-lead mb-0">{{ page.paginator.count }} résultat{{ page.paginator.count|pluralize }} pour « {{ q }} » · <a href="{% url 'pokedex:liste' %}">Voir tout le Pokédex</a></p>
+    {% else %}
+      <p class="pk-lead mb-0">{{ page.paginator.count }} Pokémon</p>
+    {% endif %}
+  </div>
+
+  <form method="get" class="d-flex align-items-center gap-2">
+    {% if type_actif %}
+      <input type="hidden" name="type" value="{{ type_actif }}">
+    {% endif %}
+    {% if q %}
+      <input type="hidden" name="q" value="{{ q }}">
+    {% endif %}
+    <label for="select-order" class="form-label mb-0 text-nowrap fw-semibold">Trier par :</label>
+    <select id="select-order" name="order" class="form-select form-select-sm">
+      {% for option in options_tri %}
+        <option value="{{ option.valeur }}" {% if option.valeur == ordre_actif %}selected{% endif %}>
+          {{ option.libelle }}
+        </option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-outline-dark">Trier</button>
+  </form>
 </header>
+
+{% if types %}
+<section class="mb-4" aria-label="Filtrer par type">
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <a href="{% querystring type=None page=None %}"
+       class="badge rounded-pill text-decoration-none px-3 py-2 {% if not type_actif %}bg-dark text-white{% else %}bg-light text-dark border{% endif %}">
+      Tous
+    </a>
+
+    {% for t in types %}
+      <a href="{% querystring type=t.nom page=None %}"
+         class="text-decoration-none rounded-pill {% if type_actif == t.nom %}border border-2 border-dark shadow-sm{% endif %}"
+         style="{% if type_actif and type_actif != t.nom %}opacity: 0.65;{% endif %}"
+         aria-current="{% if type_actif == t.nom %}true{% else %}false{% endif %}">
+        {% include "pokedex/includes/type_badge.html" with slug=t.nom label=t.nom_fr %}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 
 {% if page.object_list %}
   <ul class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-6 g-3 list-unstyled">
@@ -45,11 +85,10 @@
   </nav>
   {% endif %}
 {% else %}
-  {% if q %}
-    <p>Aucun Pokémon trouvé pour « {{ q }} ».</p>
+  {% if q or type_actif %}
+    <p>Aucun Pokémon trouvé{% if q %} pour « {{ q }} »{% endif %}.</p>
     <p><a href="{% url 'pokedex:liste' %}">Voir tout le Pokédex</a></p>
   {% else %}
-  
     <p>Aucun Pokémon en base. Lance l'import : <code>python manage.py import_pokemon</code>.</p>
   {% endif %}
 {% endif %}

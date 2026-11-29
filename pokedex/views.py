@@ -6,7 +6,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from .models import Pokemon, PokemonAbility, PokemonType, TypeEffectiveness
+from .models import Pokemon, PokemonAbility, PokemonType, Type, TypeEffectiveness
 
 SUGGESTIONS_MAX = 8
 POKEMONS_PAR_PAGE = 24
@@ -26,6 +26,15 @@ STATS = [
     ("speed", "Vitesse"),
 ]
 
+ORDRES_TRI = {
+    "id": ("id", "Numéro (croissant)"),
+    "-id": ("-id", "Numéro (décroissant)"),
+    "nom_fr": ("nom_fr", "Nom (A → Z)"),
+    "-nom_fr": ("-nom_fr", "Nom (Z → A)"),
+    "-total": ("-total_stats", "Stat totale (plus fort)"),
+    "total": ("total_stats", "Stat totale (moins fort)"),
+}
+
 REGIONS = {1: "Kanto", 2: "Johto"}
 TAILLE_HUMAIN = 1.70
 
@@ -38,6 +47,13 @@ REPERES_POIDS = [
     (350, "Environ le poids d'un piano droit"),
 ]
 REPERE_POIDS_MAX = "Plus lourd qu'un piano droit"
+
+
+def expression_stat_totale():
+    somme = F(STATS[0][0])
+    for champ, _ in STATS[1:]:
+        somme = somme + F(champ)
+    return somme
 
 
 def prefetch_types():
@@ -74,10 +90,9 @@ def statistiques(pokemon):
 
 
 def rang_total(total, nb):
-    somme = F(STATS[0][0])
-    for champ, _ in STATS[1:]:
-        somme = somme + F(champ)
-    plus_faibles = Pokemon.objects.annotate(total_stats=somme).filter(total_stats__lt=total).count()
+    plus_faibles = Pokemon.objects.annotate(
+        total_stats=expression_stat_totale()
+    ).filter(total_stats__lt=total).count()
     return round(plus_faibles * 100 / nb)
 
 
@@ -116,19 +131,47 @@ def filtre_recherche(q):
 
 def liste(request):
     q = request.GET.get("q", "").strip()
-    pokemons = Pokemon.objects.order_by("id").prefetch_related(prefetch_types())
+    type_actif = request.GET.get("type", "").strip().lower()
+    ordre_actif = request.GET.get("order", "id").strip()
+
+    if ordre_actif not in ORDRES_TRI:
+        ordre_actif = "id"
+
+    pokemons = Pokemon.objects.annotate(
+        total_stats=expression_stat_totale()
+    ).prefetch_related(prefetch_types())
+
     if q:
         pokemons = pokemons.filter(filtre_recherche(q))
+
+    if type_actif:
+        pokemons = pokemons.filter(types__nom__iexact=type_actif).distinct()
+
+    champ_tri = ORDRES_TRI[ordre_actif][0]
+    pokemons = pokemons.order_by(champ_tri, "id")
+
     page = Paginator(pokemons, POKEMONS_PAR_PAGE).get_page(request.GET.get("page"))
-    if q and page.paginator.count == 1:
+    if q and not type_actif and page.paginator.count == 1:
         return redirect("pokedex:fiche", pokemon_id=page.object_list[0].id)
-    return render(request, "pokedex/liste.html", {"page": page, "q":q})
+
+    types = Type.objects.exclude(nom="stellar").order_by("nom_fr")
+    options_tri = [{"valeur": cle, "libelle": libelle} for cle, (_, libelle) in ORDRES_TRI.items()]
+
+    return render(request, "pokedex/liste.html", {
+        "page": page,
+        "q": q,
+        "types": types,
+        "type_actif": type_actif,
+        "ordre_actif": ordre_actif,
+        "options_tri": options_tri,
+    })
 
 
 def artwork_shiny(pokemon):
     if pokemon.artwork:
         return pokemon.artwork.replace("/official-artwork/", "/official-artwork/shiny/")
     return pokemon.sprite_shiny
+
 
 def fiche(request, pokemon_id):
     pokemon = get_object_or_404(
