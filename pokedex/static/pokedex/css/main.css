@@ -351,6 +351,323 @@ h1, h2, h3, .h1, .h2, .h3 {
   text-align: center;
 }
 
+/* ---------- Fiche Pokémon : fiche de spécimen ---------- */
+
+.pk-retour {
+  color: var(--pk-ink-soft);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.pk-retour:hover { color: var(--pk-ink); text-decoration: underline; }
+
+/* Planche : artwork sur fond teinté, numéro d'inventaire en filigrane */
+.pk-fiche-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem 3rem;
+}
+
+.pk-plaque {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 2px solid var(--type-accent);
+  border-radius: var(--pk-radius);
+  background: var(--type-light);
+}
+
+.pk-plaque-numero {
+  position: absolute;
+  top: 0.25rem;
+  left: 1rem;
+  color: var(--type-accent);
+  font-size: clamp(4rem, 9vw, 7rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  opacity: 0.4;
+}
+
+.pk-plaque-icone {
+  position: absolute;
+  width: 72%;
+  height: 72%;
+  opacity: 0.16;
+}
+
+.pk-plaque-art {
+  position: relative;
+  width: 86%;
+  height: auto;
+  filter: drop-shadow(0 14px 18px rgba(28, 34, 48, 0.2));
+}
+
+.pk-catalogue {
+  margin: 0;
+  color: var(--pk-ink-soft);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pk-nom {
+  margin: 0.25rem 0 1rem;
+  font-size: clamp(2.4rem, 1.6rem + 3vw, 3.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.pk-notes { margin: 1.75rem 0 0; }
+
+.pk-notes blockquote { margin: 0; quotes: "« " " »"; }
+
+.pk-notes blockquote p {
+  max-width: 52ch;
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.pk-notes blockquote p::before { content: open-quote; }
+.pk-notes blockquote p::after { content: close-quote; }
+
+.pk-notes figcaption {
+  margin-top: 0.5rem;
+  color: var(--pk-ink-soft);
+  font-size: 0.875rem;
+}
+
+.pk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.75rem;
+}
+
+.pk-actions-note { color: var(--pk-ink-soft); font-size: 0.875rem; }
+
+/* Corps : étiquette et gabarit côte à côte, mesures en pleine largeur */
+.pk-fiche-corps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+.pk-bloc {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--pk-line);
+  border-radius: var(--pk-radius);
+  background: var(--pk-surface);
+}
+
+.pk-bloc-titre {
+  margin-bottom: 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.pk-mesures { grid-column: 1 / -1; }
+
+/* Étiquette de collection : lignes séparées par des pointillés */
+.pk-etiquette-liste { margin: 0; }
+
+.pk-etiquette-liste > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.7rem;
+  border-top: 1px dashed var(--pk-line);
+}
+
+.pk-etiquette-liste > div:first-child { border-top: 0; padding-top: 0; }
+.pk-etiquette-liste dt { color: var(--pk-ink-soft); font-weight: 600; }
+.pk-etiquette-liste dd { margin: 0; }
+
+.pk-repere {
+  display: block;
+  color: var(--pk-ink-soft);
+  font-size: 0.875rem;
+}
+
+.pk-talents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pk-cache {
+  margin-left: 0.25rem;
+  padding: 0.05em 0.5em;
+  border: 1px solid var(--pk-line);
+  border-radius: 999px;
+  color: var(--pk-ink-soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: 0.1em;
+}
+
+/* Gabarit : même ligne de sol, même échelle pour l'humain et le Pokémon */
+.pk-gabarit-figure { margin: 0; }
+
+.pk-gabarit-scene {
+  position: relative;
+  height: 15rem;
+  margin-left: 3rem;
+  border-bottom: 2px solid var(--pk-ink);
+}
+
+.pk-graduation {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--pk-line);
+}
+
+.pk-graduation span {
+  position: absolute;
+  left: -3rem;
+  transform: translateY(-50%);
+  color: var(--pk-ink-soft);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pk-gabarit-sujets {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3rem;
+}
+
+.pk-humain { width: auto; flex: none; fill: #b9c1ce; }
+
+.pk-silhouette {
+  width: auto;
+  max-width: 55%;
+  object-fit: contain;
+  object-position: bottom;
+  filter: brightness(0);
+  opacity: 0.8;
+}
+
+.pk-gabarit-legende {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 0.75rem;
+  color: var(--pk-ink-soft);
+  font-size: 0.875rem;
+}
+
+/* Mesures : barre de la stat, trait de la moyenne du Pokédex, rang */
+.pk-mesures-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.pk-mesures-entete .pk-bloc-titre { margin-bottom: 0; }
+
+.pk-mesures-total { margin: 0; color: var(--pk-ink-soft); }
+.pk-mesures-total strong { color: var(--pk-ink); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+
+.pk-stats { display: grid; gap: 0.25rem; margin: 0; }
+
+.pk-stat {
+  display: grid;
+  grid-template-columns: 6.5rem 2.75rem minmax(0, 1fr) 7rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.5rem;
+}
+
+.pk-stat dt { font-weight: 600; }
+.pk-stat dd { margin: 0; }
+.pk-stat-valeur { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+.pk-stat-rang {
+  color: var(--pk-ink-soft);
+  font-size: 0.875rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Point fort : ligne teintée du type */
+.pk-stat-fort { background: var(--type-light); }
+.pk-stat-fort .pk-stat-rang { color: var(--pk-ink); }
+
+.pk-piste {
+  position: relative;
+  display: block;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: var(--pk-line);
+}
+
+.pk-niveau {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--type-main);
+  box-shadow: inset 0 0 0 1px rgba(28, 34, 48, 0.2);
+}
+
+.pk-moyenne {
+  position: absolute;
+  top: -0.3rem;
+  bottom: -0.3rem;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--pk-ink);
+  transform: translateX(-1px);
+}
+
+.pk-legende {
+  margin: 1rem 0 0;
+  color: var(--pk-ink-soft);
+  font-size: 0.875rem;
+}
+
+.pk-legende-trait {
+  display: inline-block;
+  width: 2px;
+  height: 0.95em;
+  margin-right: 0.5rem;
+  background: var(--pk-ink);
+  vertical-align: -0.12em;
+}
+
+@media (max-width: 991.98px) {
+  .pk-fiche-hero { grid-template-columns: minmax(0, 1fr); }
+  .pk-plaque { width: min(100%, 26rem); }
+  .pk-fiche-corps { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 575.98px) {
+  .pk-stat { grid-template-columns: 5.5rem 2.5rem minmax(0, 1fr); gap: 0.25rem 0.75rem; }
+  .pk-stat-rang { grid-column: 3; text-align: left; }
+  .pk-gabarit-sujets { gap: 1.5rem; }
+}
+
 /* ---------- Pied de page ---------- */
 
 .pk-footer {
