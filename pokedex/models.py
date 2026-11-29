@@ -1,7 +1,7 @@
 from django.db import models
 
+
 class Type(models.Model):
-    # id est géré automatiquement par Django, ou on peut utiliser l'ID de PokéAPI
     id = models.IntegerField(primary_key=True)
     nom = models.CharField(max_length=50)          # Nom anglais (ex: "fire")
     nom_fr = models.CharField(max_length=50)       # Nom français (ex: "Feu")
@@ -75,3 +75,19 @@ class PokemonAbility(models.Model):
     pokemon = models.ForeignKey(Pokemon, on_delete=models.CASCADE)
     ability = models.ForeignKey(Ability, on_delete=models.CASCADE)
     is_hidden = models.BooleanField(default=False)
+
+
+class TypeEffectiveness(models.Model):
+    attacking_type = models.ForeignKey(
+        Type, on_delete=models.CASCADE, related_name='attacking_relations'
+    )
+    defending_type = models.ForeignKey(
+        Type, on_delete=models.CASCADE, related_name='defending_relations'
+    )
+    multiplier = models.FloatField()  # 2.0 (double), 0.5 (half), 0.0 (no_damage)
+
+    class Meta:
+        unique_together = ('attacking_type', 'defending_type')
+
+    def __str__(self):
+        return f"{self.attacking_type.nom_fr} -> {self.defending_type.nom_fr} (x{self.multiplier})"
