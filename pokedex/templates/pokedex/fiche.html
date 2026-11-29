@@ -5,7 +5,23 @@
 {% block content %}
 {% with principal=pokemon.types_ordonnes.0.type %}
 <p class="mb-4"><a class="pk-retour" href="/">← Retour au Pokédex</a></p>
+<nav class="pk-voisins" aria-label="Pokémon précédent et suivant">
+  {% if precedent %}
+    <a class="btn btn-outline-primary" href="{% url 'pokedex:fiche' precedent.id %}" rel="prev">
+      <span aria-hidden="true">◀</span> N° {{ precedent.id|stringformat:"03d" }} {{ precedent.nom_fr }}
+    </a>
+  {% else %}
+    <span class="btn btn-outline-primary disabled" aria-disabled="true"><span aria-hidden="true">◀</span> Début du Pokédex</span>
+  {% endif %}
 
+  {% if suivant %}
+    <a class="btn btn-outline-primary" href="{% url 'pokedex:fiche' suivant.id %}" rel="next">
+      N° {{ suivant.id|stringformat:"03d" }} {{ suivant.nom_fr }} <span aria-hidden="true">▶</span>
+    </a>
+  {% else %}
+    <span class="btn btn-outline-primary disabled" aria-disabled="true">Fin du Pokédex <span aria-hidden="true">▶</span></span>
+  {% endif %}
+</nav>
 <article class="pk-fiche type-{{ principal.nom }}" aria-labelledby="nom-pokemon">
 
   <header class="pk-fiche-hero">
