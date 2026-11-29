@@ -3,13 +3,26 @@ import requests
 from django.core.management.base import BaseCommand
 from pokedex.models import Type, Ability, Move, Pokemon, PokemonType, PokemonAbility
 
+# Palette officielle alignée sur pokedex/static/pokedex/css/types.css (--type-main)
 TYPE_COLORS = {
-    "normal": "#A8A77A", "fire": "#EE8130", "water": "#6390F0",
-    "electric": "#F7D02C", "grass": "#7AC74C", "ice": "#96D9D6",
-    "fighting": "#C22E28", "poison": "#A33EA1", "ground": "#E2BF65",
-    "flying": "#A98FF3", "psychic": "#F95587", "bug": "#A6B91A",
-    "rock": "#B6A136", "ghost": "#735797", "dragon": "#6F35FC",
-    "dark": "#705746", "steel": "#B7B7CE", "fairy": "#D685AD",
+    "normal": "#a4624a",
+    "fire": "#de0000",
+    "water": "#224a6d",
+    "electric": "#f6ac29",
+    "grass": "#73ac31",
+    "ice": "#41a4e6",
+    "fighting": "#9c6a6a",
+    "poison": "#62416a",
+    "ground": "#4a3910",
+    "flying": "#cd6ab4",
+    "psychic": "#6a319c",
+    "bug": "#6ad531",
+    "rock": "#8b7341",
+    "ghost": "#5a4a9c",
+    "dragon": "#7383d5",
+    "dark": "#29314a",
+    "steel": "#7b94a4",
+    "fairy": "#ee6a7b",
 }
 
 
@@ -25,9 +38,7 @@ class Command(BaseCommand):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Session HTTP persistante pour accélérer fortement les requêtes (< 5 min)
         self.session = requests.Session()
-        # Caches en mémoire pour éviter de rappeler l'API pour la même attaque/talent
         self.moves_cache = {}
         self.abilities_cache = {}
 
@@ -61,7 +72,7 @@ class Command(BaseCommand):
         start_time = time.time()
         limit = options["limit"]
 
-        self.stdout.write("1/2 - Importation des types...")
+        self.stdout.write("1/2 - Importation des 18 types...")
         self.import_types()
 
         self.stdout.write(f"2/2 - Importation des {limit} premiers Pokémon...")
@@ -72,20 +83,20 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"Importation terminée avec succès en {elapsed}s !"))
 
     def import_types(self):
-        data = self.fetch_json("https://pokeapi.co/api/v2/type/")
-        if not data:
-            return
+        # Supprime tout type hors des 18 officiels (ex: stellar / #19)
+        Type.objects.filter(id__gt=18).delete()
 
-        for item in data["results"]:
-            type_data = self.fetch_json(item["url"])
-            if not type_data or type_data["id"] > 1000:
+        # Importe strictement les 18 types officiels (IDs 1 à 18)
+        for t_id in range(1, 19):
+            type_data = self.fetch_json(f"https://pokeapi.co/api/v2/type/{t_id}/")
+            if not type_data:
                 continue
             nom = type_data["name"]
             nom_fr = get_french_name(type_data["names"], nom)
             couleur = TYPE_COLORS.get(nom, "#FFFFFF")
 
             Type.objects.update_or_create(
-                id=type_data["id"],
+                id=t_id,
                 defaults={"nom": nom, "nom_fr": nom_fr, "couleur": couleur},
             )
 
@@ -107,10 +118,13 @@ class Command(BaseCommand):
                 description_fr = entry["flavor_text"].replace("\n", " ").replace("\f", " ")
                 break
 
+        # Extraction fiable de la génération depuis l'URL (ex: ".../generation/2/" -> 2)
+        gen_url = species_data.get("generation", {}).get("url", "")
+        generation = int(gen_url.rstrip("/").split("/")[-1]) if gen_url else 1
+
         sprites = poke_data["sprites"]
         artwork = sprites.get("other", {}).get("official-artwork", {}).get("front_default")
 
-        # update_or_create : relancer la commande ne crée aucun doublon
         pokemon, _ = Pokemon.objects.update_or_create(
             id=poke_id,
             defaults={
@@ -128,7 +142,7 @@ class Command(BaseCommand):
                 "sprite_shiny": sprites.get("front_shiny"),
                 "artwork": artwork,
                 "description_fr": description_fr,
-                "generation": 1 if poke_id <= 151 else 2,
+                "generation": generation,
             },
         )
 
