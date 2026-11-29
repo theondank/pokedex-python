@@ -6,4 +6,6 @@ app_name = "pokedex"
 
 urlpatterns = [
     path("", views.liste, name="liste"),
+    path("pokemon/<int:pokemon_id>/", views.fiche, name="fiche"),
+
 ]

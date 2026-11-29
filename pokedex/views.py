@@ -1,19 +1,132 @@
-from django.shortcuts import render
-from django.core.paginator import Paginator
-from django.db.models import Prefetch
+import math
 
-from .models import Pokemon, PokemonType
+from django.core.paginator import Paginator
+from django.db.models import Avg, Count, F, Prefetch, Q
+from django.shortcuts import get_object_or_404, render
+
+from .models import Pokemon, PokemonAbility, PokemonType
 
 POKEMONS_PAR_PAGE = 24
+STAT_MAX = 255
+
+STATS = [
+    ("hp", "PV"),
+    ("attack", "Attaque"),
+    ("defense", "Défense"),
+    ("sp_attack", "Atq. Spé."),
+    ("sp_defense", "Déf. Spé."),
+    ("speed", "Vitesse"),
+]
+
+REGIONS = {1: "Kanto", 2: "Johto"}
+TAILLE_HUMAIN = 1.70
+
+REPERES_POIDS = [
+    (1, "Plus léger qu'une bouteille d'eau d'un litre"),
+    (8, "Environ le poids d'un chat domestique"),
+    (25, "Environ le poids d'un enfant de 4 ans"),
+    (55, "Environ le poids d'un enfant de 12 ans"),
+    (120, "Environ le poids d'un adulte"),
+    (350, "Environ le poids d'un piano droit"),
+]
+REPERE_POIDS_MAX = "Plus lourd qu'un piano droit"
+
+
+def prefetch_types():
+    return Prefetch(
+        "pokemontype_set",
+        queryset=PokemonType.objects.select_related("type").order_by("slot"),
+        to_attr="types_ordonnes",
+    )
+
+
+def statistiques(pokemon):
+    agregats = Pokemon.objects.aggregate(
+        nb=Count("id"),
+        **{f"moy_{champ}": Avg(champ) for champ, _ in STATS},
+        **{
+            f"sous_{champ}": Count("id", filter=Q(**{f"{champ}__lt": getattr(pokemon, champ)}))
+            for champ, _ in STATS
+        },
+    )
+    nb = agregats["nb"] or 1
+    stats = []
+    for champ, libelle in STATS:
+        valeur = getattr(pokemon, champ)
+        moyenne = agregats[f"moy_{champ}"] or 0
+        stats.append({
+            "libelle": libelle,
+            "valeur": valeur,
+            "pourcentage": round(valeur * 100 / STAT_MAX),
+            "moyenne": round(moyenne),
+            "pourcentage_moyenne": round(moyenne * 100 / STAT_MAX),
+            "depasse": round(agregats[f"sous_{champ}"] * 100 / nb),
+        })
+    return stats, nb
+
+
+def rang_total(total, nb):
+    somme = F(STATS[0][0])
+    for champ, _ in STATS[1:]:
+        somme = somme + F(champ)
+    plus_faibles = Pokemon.objects.annotate(total_stats=somme).filter(total_stats__lt=total).count()
+    return round(plus_faibles * 100 / nb)
+
+
+def gabarit(pokemon):
+    hauteur_max = max(pokemon.taille, TAILLE_HUMAIN)
+    if hauteur_max <= 4:
+        pas = 0.5
+    elif hauteur_max <= 8:
+        pas = 1
+    else:
+        pas = 2
+    plafond = math.ceil(hauteur_max / pas) * pas
+    graduations = []
+    nb_pas = round(plafond / pas)
+    for i in range(nb_pas + 1):
+        metres = i * pas
+        graduations.append({
+            "position": round(metres * 100 / plafond, 2),
+            "libelle": f"{metres:g}".replace(".", ","),
+        })
+    poids_repere = next((texte for maxi, texte in REPERES_POIDS if pokemon.poids <= maxi), REPERE_POIDS_MAX)
+    return {
+        "hauteur_pokemon": round(pokemon.taille * 100 / plafond, 2),
+        "hauteur_humain": round(TAILLE_HUMAIN * 100 / plafond, 2),
+        "graduations": graduations,
+        "poids_repere": poids_repere,
+    }
 
 
 def liste(request):
-    pokemons = Pokemon.objects.order_by("id").prefetch_related(
-        Prefetch(
-            "pokemontype_set",
-            queryset=PokemonType.objects.select_related("type").order_by("slot"),
-            to_attr="types_ordonnes",
-        )
-    )
+    pokemons = Pokemon.objects.order_by("id").prefetch_related(prefetch_types())
     page = Paginator(pokemons, POKEMONS_PAR_PAGE).get_page(request.GET.get("page"))
     return render(request, "pokedex/liste.html", {"page": page})
+
+
+def fiche(request, pokemon_id):
+    pokemon = get_object_or_404(
+        Pokemon.objects.prefetch_related(
+            prefetch_types(),
+            Prefetch(
+                "pokemonability_set",
+                queryset=PokemonAbility.objects.select_related("ability").order_by("is_hidden"),
+                to_attr="talents",
+            ),
+        ),
+        pk=pokemon_id,
+    )
+    stats, nb_pokemons = statistiques(pokemon)
+    total = sum(stat["valeur"] for stat in stats)
+    return render(request, "pokedex/fiche.html", {
+        "pokemon": pokemon,
+        "stats": stats,
+        "total": total,
+        "total_depasse": rang_total(total, nb_pokemons),
+        "point_fort": max(stats, key=lambda stat: stat["valeur"]),
+        "stat_max": STAT_MAX,
+        "region": REGIONS.get(pokemon.generation, ""),
+        "gabarit": gabarit(pokemon),
+        "taille_humain": TAILLE_HUMAIN,
+    })
