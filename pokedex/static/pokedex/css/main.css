@@ -851,6 +851,80 @@ h1, h2, h3, .h1, .h2, .h3 {
   vertical-align: -0.12em;
 }
 
+/* Sensibilités aux types : trois colonnes, une couleur par nature de dégâts */
+.pk-sensibilites { grid-column: 1 / -1; }
+
+.pk-sens-intro {
+  margin: -0.5rem 0 1.25rem;
+  color: var(--pk-ink-soft);
+  font-size: 0.9rem;
+}
+
+.pk-sens-colonnes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.pk-sens-colonne {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding-top: 0.75rem;
+  border-top: 3px solid var(--sens-couleur);
+}
+
+.pk-sens-faible { --sens-couleur: var(--pk-red-btn-text); --sens-fond: #fbe8e3; }
+.pk-sens-resiste { --sens-couleur: #1d7a3e; --sens-fond: #e2f2e7; }
+.pk-sens-immune { --sens-couleur: var(--pk-ink-soft); --sens-fond: #e8ebf0; }
+
+.pk-sens-titre {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.pk-sens-ligne {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.6rem;
+}
+
+.pk-sens-mult {
+  display: grid;
+  place-items: center;
+  height: 1.85rem;
+  border-radius: 0.4rem;
+  background: var(--sens-fond);
+  color: var(--sens-couleur);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ×4 et ×¼ : les cas extrêmes, en couleur pleine */
+.pk-sens-mult.pk-sens-fort { background: var(--sens-couleur); color: #fff; }
+
+.pk-sens-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pk-sens-aucune {
+  margin: 0;
+  color: var(--pk-ink-soft);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 767.98px) {
+  .pk-sens-colonnes { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (max-width: 991.98px) {
   .pk-fiche-hero { grid-template-columns: minmax(0, 1fr); }
   .pk-plaque { width: min(100%, 26rem); }

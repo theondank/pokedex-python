@@ -1,0 +1,9 @@
+<section class="pk-bloc pk-sensibilites" aria-labelledby="titre-sensibilites">
+  <h2 class="pk-bloc-titre" id="titre-sensibilites">Sensibilités aux types</h2>
+  <p class="pk-sens-intro">Dégâts reçus selon le type de l'attaque, en tenant compte de tous les types de {{ pokemon.nom_fr }}.</p>
+  <div class="pk-sens-colonnes">
+    {% include "pokedex/includes/sensibilites_colonne.html" with titre="Faiblesses" groupes=sensibilites.faiblesses nature="faible" %}
+    {% include "pokedex/includes/sensibilites_colonne.html" with titre="Résistances" groupes=sensibilites.resistances nature="resiste" %}
+    {% include "pokedex/includes/sensibilites_colonne.html" with titre="Immunités" groupes=sensibilites.immunites nature="immune" %}
+  </div>
+</section>
