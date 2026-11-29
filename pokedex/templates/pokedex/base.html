@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="{% static 'pokedex/css/main.css' %}">
   {% block extra_css %}{% endblock %}
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100{% block body_class %}{% endblock %}">
   {% include "pokedex/includes/types_icons.html" %}
   <a class="visually-hidden-focusable pk-skip" href="#contenu">Aller au contenu</a>
 
