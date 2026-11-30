@@ -49,7 +49,10 @@ Les deux modes sont disponibles depuis `/combat/`.
 
 ## Équipes
 
-Dans ce brouillon, les deux équipes sont tirées au hasard parmi les 251 Pokémon, sans doublon dans une même équipe. Le bouton « Nouveau tirage » refait une équipe. Les équipes enregistrées (TEAM-1 à TEAM-5) se brancheront sur `start_battle` dans `battle/views.py`, qui attend une liste de 5 numéros de Pokémon par camp.
+- Sur `/combat/`, chaque camp choisit une **équipe enregistrée** (page Équipes) ou un **tirage au hasard** de 5 Pokémon parmi les 251.
+- Seules les équipes **complètes** (5 Pokémon) sont sélectionnables : les autres apparaissent grisées avec leur nombre de membres.
+- La même équipe peut être choisie des deux côtés.
+- Si une équipe choisie est modifiée et devient incomplète, ou est supprimée, avant le lancement, le camp repasse en tirage au hasard.
 
 ## État et écran
 

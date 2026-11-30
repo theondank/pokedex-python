@@ -3,6 +3,8 @@ from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.views.decorators.http import require_POST
 
+from teams.models import Team
+
 from . import ai
 from .engine import SIDES, Battle, effectiveness
 from .roster import TEAM_SIZE, build_team, preview_team, random_team_ids, type_chart
@@ -28,19 +30,60 @@ def is_fetch(request):
     return request.headers.get("x-requested-with") == "fetch"
 
 
+SIDE_KEYS = (("j1", "j2"), ("j2", "j1"))
+
+
 def new_setup():
     team_1 = random_team_ids()
-    return {"j1": team_1, "j2": random_team_ids(exclude=team_1), "mode": "ia", "niveau": ai.STRATEGE}
+    return {
+        "j1": team_1, "j2": random_team_ids(exclude=team_1),
+        "source_j1": None, "source_j2": None,
+        "mode": "ia", "niveau": ai.STRATEGE,
+    }
 
 
-def current_setup(request):
-    setup = request.session.get(SETUP_KEY)
-    if not setup:
-        return new_setup()
-    for key, other in (("j1", "j2"), ("j2", "j1")):
-        if len(preview_team(setup[key])) != TEAM_SIZE:
-            setup[key] = random_team_ids(exclude=setup[other])
+def saved_teams():
+    """FIGHT-3 : équipes enregistrées. Seules les complètes (5 Pokémon) peuvent combattre."""
+    teams = []
+    for team in Team.objects.prefetch_related("membres"):
+        ids = team.pokemon_ids()
+        teams.append({"pk": team.pk, "nom": team.nom, "nb": len(ids), "complete": len(ids) == TEAM_SIZE, "ids": ids})
+    return teams
+
+
+def use_random(setup, key, other):
+    setup[key] = random_team_ids(exclude=setup[other])
+    setup[f"source_{key}"] = None
+
+
+def current_setup(request, teams):
+    """Préparation gardée en session, recalée sur les équipes enregistrées (modifiées ou supprimées entre-temps)."""
+    setup = request.session.get(SETUP_KEY) or new_setup()
+    complete = {t["pk"]: t["ids"] for t in teams if t["complete"]}
+    for key, other in SIDE_KEYS:
+        source = setup.get(f"source_{key}")
+        if source is not None:
+            if source in complete:
+                setup[key] = complete[source]
+            else:
+                use_random(setup, key, other)
+        elif len(preview_team(setup[key])) != TEAM_SIZE:
+            use_random(setup, key, other)
     return setup
+
+
+def apply_choices(post, setup, teams):
+    """Applique la liste « Équipe » de chaque camp : tirage au hasard ou équipe enregistrée complète."""
+    complete = {str(t["pk"]): t for t in teams if t["complete"]}
+    for key, other in SIDE_KEYS:
+        choice = post.get(f"equipe_{key}")
+        if choice is None:
+            continue
+        if choice in complete:
+            setup[key] = complete[choice]["ids"]
+            setup[f"source_{key}"] = complete[choice]["pk"]
+        elif setup.get(f"source_{key}") is not None:
+            use_random(setup, key, other)
 
 
 def side_names(setup):
@@ -74,16 +117,17 @@ def load_battle(request):
 
 
 def selection(request):
-    setup = current_setup(request)
+    teams = saved_teams()
+    setup = current_setup(request, teams)
     if request.method == "POST":
         setup["mode"] = request.POST.get("mode") if request.POST.get("mode") in MODES else "ia"
         setup["niveau"] = ai.NOVICE if request.POST.get("niveau") == str(ai.NOVICE) else ai.STRATEGE
+        apply_choices(request.POST, setup, teams)
         redraw = request.POST.get("tirer")
         if redraw in ("j1", "j2"):
-            other = "j2" if redraw == "j1" else "j1"
-            setup[redraw] = random_team_ids(exclude=setup[other])
+            use_random(setup, redraw, "j2" if redraw == "j1" else "j1")
         request.session[SETUP_KEY] = setup
-        if redraw:
+        if redraw or request.POST.get("choisir"):
             return redirect(SELECTION_URL)
         start_battle(request, setup)
         return redirect(ARENA_URL)
@@ -93,9 +137,16 @@ def selection(request):
     return render(request, "battle/selection.html", {
         "setup": setup,
         "equipes": [
-            {"cle": "j1", "titres": ("Ton équipe", "Joueur 1"), "pokemons": preview_team(setup["j1"])},
-            {"cle": "j2", "titres": ("Équipe de l'IA", "Joueur 2"), "pokemons": preview_team(setup["j2"])},
+            {
+                "cle": key,
+                "titres": titles,
+                "source": setup.get(f"source_{key}"),
+                "pokemons": preview_team(setup[key]),
+            }
+            for key, titles in (("j1", ("Ton équipe", "Joueur 1")), ("j2", ("Équipe de l'IA", "Joueur 2")))
         ],
+        "equipes_enregistrees": teams,
+        "taille_equipe": TEAM_SIZE,
         "niveaux": LEVELS,
         "en_cours": battle is not None and not battle.is_over(),
     })
