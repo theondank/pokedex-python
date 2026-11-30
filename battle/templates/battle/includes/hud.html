@@ -1,0 +1,18 @@
+<div class="pk-hud pk-hud-{{ camp.role }} type-{{ camp.type }}" data-sync="hud-{{ camp.index }}" data-hud="{{ camp.index }}">
+  <p class="pk-hud-camp">{{ camp.nom }}</p>
+  <p class="pk-hud-nom"><span data-hud-nom>{{ camp.fighter.name }}</span><span class="pk-hud-niveau">N.50</span></p>
+  <div class="pk-hud-pv">
+    <span class="pk-hud-types" data-hud-types>{% for t in camp.fighter.types %}<svg class="type-{{ t }}" aria-hidden="true" focusable="false"><use href="#type-icon-{{ t }}"></use></svg>{% endfor %}</span>
+    <span class="pk-pv-label" aria-hidden="true">PV</span>
+    <span class="pk-pv"><span class="pk-pv-barre pk-pv--{{ camp.pv.niveau }}" data-pv-barre style="width: {{ camp.pv.pourcentage }}%"></span></span>
+  </div>
+  {% if camp.chiffres %}
+    <p class="pk-hud-chiffres" aria-hidden="true"><span data-pv-chiffre>{{ camp.fighter.hp }}</span> / <span data-pv-max>{{ camp.fighter.max_hp }}</span></p>
+  {% endif %}
+  <p class="visually-hidden">{% if camp.chiffres %}PV : {{ camp.fighter.hp }} sur {{ camp.fighter.max_hp }}{% else %}PV : {{ camp.pv.pourcentage }} %{% endif %}</p>
+  <ol class="pk-hud-equipe" aria-label="{{ camp.restants }} Pokémon sur 5 encore en état de combattre">
+    {% for membre in camp.equipe %}
+      <li{% if membre.fighter.is_ko %} class="ko"{% endif %}><svg aria-hidden="true" focusable="false"><use href="#pk-balle"></use></svg></li>
+    {% endfor %}
+  </ol>
+</div>

@@ -1,0 +1,19 @@
+<div class="pk-fin{% if victoire or duo %} pk-fin--victoire{% endif %}" data-sync="fin"{% if not battle.is_over %} hidden{% endif %}>
+  {% if vainqueur %}
+    <p class="pk-fin-titre">{% if duo %}{{ vainqueur.nom }} gagne !{% elif victoire %}Victoire !{% else %}Défaite…{% endif %}</p>
+    <p class="pk-fin-texte">{{ invite }}</p>
+    <ul class="pk-fin-equipe" aria-label="Équipe de {{ vainqueur.nom }}">
+      {% for m in vainqueur.equipe %}
+        <li{% if m.fighter.is_ko %} class="ko"{% endif %}><img src="{{ m.fighter.sprite }}" alt="{{ m.fighter.name }}{% if m.fighter.is_ko %} (K.O.){% endif %}" width="96" height="96"></li>
+      {% endfor %}
+    </ul>
+    <p class="pk-fin-bilan">{{ battle.turn }} tour{{ battle.turn|pluralize }} · {{ ko_infliges }} K.O. infligé{{ ko_infliges|pluralize }}</p>
+    <div class="pk-fin-actions">
+      <form method="post" action="{% url 'battle:rejouer' %}">
+        {% csrf_token %}
+        <button class="pk-commande pk-commande--principale" type="submit">Rejouer</button>
+      </form>
+      <a class="pk-commande pk-commande--clair" href="{% url 'battle:selection' %}">Nouveau combat</a>
+    </div>
+  {% endif %}
+</div>

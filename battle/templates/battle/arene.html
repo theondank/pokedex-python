@@ -1,0 +1,31 @@
+{% extends "pokedex/base.html" %}
+{% load static %}
+
+{% block title %}{% if battle.is_over %}Combat terminé{% else %}Combat en cours{% endif %} · Pokédex{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'battle/css/combat.css' %}">{% endblock %}
+
+{% block body_class %} pk-page-combat{% endblock %}
+
+{% block main %}
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+  <symbol id="pk-balle" viewBox="0 0 32 32">
+    <path d="M2 16a14 14 0 0 1 28 0Z" fill="#e3350d"/>
+    <path d="M2 16a14 14 0 0 0 28 0Z" fill="#fff"/>
+    <circle cx="16" cy="16" r="14" fill="none" stroke="#1c2230" stroke-width="2.5"/>
+    <path d="M2 16h9.5M20.5 16H30" stroke="#1c2230" stroke-width="2.5"/>
+    <circle cx="16" cy="16" r="4.5" fill="#fff" stroke="#1c2230" stroke-width="2.5"/>
+  </symbol>
+</svg>
+
+<div class="container-fluid pk-combat-page">
+  {% include "battle/includes/arene.html" %}
+  <script>document.getElementById("pk-combat").classList.add("js", "pk-avant-depart");</script>
+</div>
+{{ intro|json_script:"pk-intro" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'battle/js/son.js' %}"></script>
+<script src="{% static 'battle/js/combat.js' %}"></script>
+{% endblock %}

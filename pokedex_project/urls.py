@@ -21,4 +21,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path("", include("teams.urls")),
     path('', include('pokedex.urls')),
+    path("", include("battle.urls")),
 ]
