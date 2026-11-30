@@ -144,11 +144,6 @@ Ouvrir http://127.0.0.1:8000 dans le navigateur.
 
 Arrêter le serveur avec `Ctrl + C`. Pour les lancements suivants, il suffit de réactiver le venv (étape 2) puis de relancer `runserver` : les données restent en base.
 
-## Commandes utiles
-
-```bash
-python manage.py createsuperuser   # créer un compte pour l'admin Django (http://127.0.0.1:8000/admin/)
-```
 
 ## Contribuer
 
