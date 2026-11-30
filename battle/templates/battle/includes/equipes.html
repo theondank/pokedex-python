@@ -1,0 +1,17 @@
+<section class="pk-equipes" data-sync="equipes" aria-label="État des équipes">
+  {% for camp in camps %}
+    <div class="pk-equipe-etat">
+      <h2>{{ camp.nom }} <span>{{ camp.restants }} sur 5</span></h2>
+      <ul>
+        {% for m in camp.equipe %}
+          <li class="type-{{ m.type }}{% if m.fighter.is_ko %} ko{% endif %}{% if m.actif %} actif{% endif %}">
+            <img src="{{ m.fighter.sprite }}" alt="" width="96" height="96" loading="lazy">
+            <span class="pk-equipe-nom">{{ m.fighter.name }}</span>
+            <span class="pk-pv pk-pv--mini" aria-hidden="true"><span class="pk-pv-barre pk-pv--{{ m.pv.niveau }}" style="width: {{ m.pv.pourcentage }}%"></span></span>
+            <span class="visually-hidden">{% if m.fighter.is_ko %}K.O.{% else %}{{ m.pv.pourcentage }} % des PV{% endif %}{% if m.actif %}, au combat{% endif %}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+</section>

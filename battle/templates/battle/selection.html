@@ -1,0 +1,99 @@
+{% extends "pokedex/base.html" %}
+{% load static %}
+
+{% block title %}Combat · Pokédex{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'battle/css/combat.css' %}">{% endblock %}
+
+{% block content %}
+<header class="mb-4">
+  <h1 class="pk-page-title">Combat</h1>
+  <p class="pk-lead">Deux équipes de 5 Pokémon s'affrontent au tour par tour, avec leurs vrais types, leurs statistiques et leurs attaques.</p>
+</header>
+
+{% if en_cours %}
+  <p class="pk-reprise">Un combat est en cours. <a href="{% url 'battle:arene' %}">Reprendre le combat</a></p>
+{% endif %}
+
+<form class="pk-preparation" method="post" action="{% url 'battle:selection' %}">
+  {% csrf_token %}
+
+  <div class="pk-preparation-reglages">
+    <fieldset class="pk-choix">
+      <legend>Adversaire</legend>
+      <div class="pk-choix-options">
+        <label class="pk-tuile">
+          <input class="visually-hidden" type="radio" name="mode" value="ia" id="mode-ia"{% if setup.mode == "ia" %} checked{% endif %}>
+          <span class="pk-tuile-titre">Contre l'IA</span>
+          <span class="pk-tuile-texte">L'ordinateur joue l'équipe adverse.</span>
+        </label>
+        <label class="pk-tuile">
+          <input class="visually-hidden" type="radio" name="mode" value="duo" id="mode-duo"{% if setup.mode == "duo" %} checked{% endif %}>
+          <span class="pk-tuile-titre">À deux, sur le même écran</span>
+          <span class="pk-tuile-texte">Chaque joueur choisit son action à son tour.</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset class="pk-choix pk-choix-niveau">
+      <legend>Niveau de l'IA</legend>
+      <div class="pk-choix-options">
+        <label class="pk-tuile">
+          <input class="visually-hidden" type="radio" name="niveau" value="1"{% if setup.niveau == 1 %} checked{% endif %}>
+          <span class="pk-tuile-titre">Novice</span>
+          <span class="pk-tuile-texte">Choisit une attaque au hasard.</span>
+        </label>
+        <label class="pk-tuile">
+          <input class="visually-hidden" type="radio" name="niveau" value="2"{% if setup.niveau == 2 %} checked{% endif %}>
+          <span class="pk-tuile-titre">Stratège</span>
+          <span class="pk-tuile-texte">Vise les faiblesses et change de Pokémon quand il est en danger.</span>
+        </label>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="pk-versus">
+    {% for equipe in equipes %}
+      <section class="pk-tirage pk-tirage-{{ forloop.counter }}" aria-labelledby="titre-{{ equipe.cle }}">
+        <header class="pk-tirage-entete">
+          <h2 class="pk-tirage-titre" id="titre-{{ equipe.cle }}">
+            <span class="pk-titre-ia">{{ equipe.titres.0 }}</span><span class="pk-titre-duo">{{ equipe.titres.1 }}</span>
+          </h2>
+          <button class="btn btn-outline-primary btn-sm" type="submit" name="tirer" value="{{ equipe.cle }}">Nouveau tirage</button>
+        </header>
+        <ol class="pk-tirage-liste">
+          {% for pokemon in equipe.pokemons %}
+            <li class="pk-tirage-pokemon type-{{ pokemon.types.0.slug }}">
+              <img src="{{ pokemon.sprite }}" alt="" width="96" height="96">
+              <span class="pk-tirage-infos">
+                <span class="pk-tirage-numero">N° {{ pokemon.id|stringformat:"03d" }}</span>
+                <a class="pk-tirage-nom" href="{% url 'pokedex:fiche' pokemon.id %}">{{ pokemon.name }}</a>
+                <span class="pk-tirage-types">
+                  {% for t in pokemon.types %}{% include "pokedex/includes/type_badge.html" with slug=t.slug label=t.label %}{% endfor %}
+                </span>
+              </span>
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% if forloop.first %}<p class="pk-versus-vs" aria-hidden="true">VS</p>{% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="pk-preparation-action">
+    <button class="btn btn-primary btn-lg" type="submit" name="lancer" value="1">Lancer le combat</button>
+    <p>Équipes tirées au hasard parmi les 251 Pokémon. Les équipes enregistrées s'ajouteront ici avec la gestion des équipes.</p>
+  </div>
+</form>
+
+<details class="pk-regles">
+  <summary>Règles du combat</summary>
+  <ul>
+    <li>Tous les Pokémon sont au niveau 50. Chacun a de 2 à 4 attaques, dont une du même type que lui.</li>
+    <li>À chaque tour, chaque camp attaque ou change de Pokémon. Les changements passent en premier, puis le Pokémon le plus rapide attaque.</li>
+    <li>Dégâts : puissance de l'attaque × Attaque ÷ Défense (ou Atq. Spé. ÷ Déf. Spé.), × 1,5 si l'attaque est du type du Pokémon, × le multiplicateur de type (×0 à ×4), × un aléa entre 0,85 et 1.</li>
+    <li>Un coup critique (1 chance sur 16) multiplie les dégâts par 1,5.</li>
+    <li>Un Pokémon K.O. est remplacé. L'équipe qui n'a plus de Pokémon perd.</li>
+  </ul>
+</details>
+{% endblock %}

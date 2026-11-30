@@ -1,0 +1,65 @@
+<div class="pk-commandes" data-sync="commandes" data-vue="{% if battle.phase == 'replace' %}relais{% else %}attaques{% endif %}">
+{% if battle.is_over %}
+  <h2 class="pk-pupitre-titre">Fin du combat</h2>
+  <p class="pk-pupitre-texte">{{ invite }}</p>
+  <div class="pk-pupitre-actions">
+    <a class="pk-commande" href="{% url 'battle:selection' %}" data-nav>Nouveau combat</a>
+    <a class="pk-commande pk-commande--discrete" href="{% url 'pokedex:liste' %}" data-nav>Retour au Pokédex</a>
+  </div>
+{% elif camp_attente %}
+  <form method="post" action="{% url 'battle:action' %}" data-combat-form>
+    {% csrf_token %}
+    {% if battle.phase == "choice" %}
+      <div class="pk-panneau" data-panneau="attaques">
+        <h2 class="pk-pupitre-titre">{% if duo %}Joueur {{ attente|add:1 }} · {% endif %}Attaques de {{ camp_attente.fighter.name }}</h2>
+        <div class="pk-attaques">
+          {% for a in attaques %}
+            <button class="pk-attaque type-{{ a.move.type }}" type="submit" name="move" value="{{ a.index }}" data-nav>
+              <svg class="pk-attaque-icone" aria-hidden="true" focusable="false"><use href="#type-icon-{{ a.move.type }}"></use></svg>
+              <span class="pk-attaque-nom">{{ a.move.name }}</span>
+              <span class="pk-attaque-infos">{{ a.move.type_label }} · {{ a.categorie }} · Puiss. {{ a.move.power }}</span>
+              {% if a.effet.libelle %}
+                <span class="pk-attaque-effet pk-effet--{{ a.effet.classe }}"><b>{{ a.effet.symbole }}</b> {{ a.effet.libelle }}</span>
+              {% endif %}
+            </button>
+          {% endfor %}
+        </div>
+        <div class="pk-pupitre-actions">
+          <button class="pk-commande" type="button" data-ouvrir="relais" data-nav>Changer de Pokémon</button>
+          <button class="pk-commande pk-commande--discrete" type="button" data-ouvrir="abandon" data-nav>Abandonner</button>
+        </div>
+      </div>
+    {% endif %}
+
+    <fieldset class="pk-panneau pk-relais" data-panneau="relais">
+      <legend class="pk-pupitre-titre">
+        {% if duo %}Joueur {{ attente|add:1 }} · {% endif %}{% if battle.phase == "replace" %}Prochain Pokémon{% else %}Changer de Pokémon{% endif %}
+      </legend>
+      <div class="pk-relais-liste">
+        {% for m in camp_attente.equipe %}
+          <button class="pk-relais-membre type-{{ m.type }}{% if m.fighter.is_ko %} ko{% endif %}" type="submit" name="switch" value="{{ m.index }}" data-nav{% if not m.dispo %} disabled{% endif %}>
+            <img src="{{ m.fighter.sprite }}" alt="" width="96" height="96" loading="lazy">
+            <span class="pk-relais-nom">{{ m.fighter.name }}</span>
+            <span class="pk-relais-etat">{% if m.fighter.is_ko %}K.O.{% elif m.actif %}Au combat{% else %}{{ m.fighter.hp }} / {{ m.fighter.max_hp }} PV{% endif %}</span>
+            <span class="pk-pv pk-pv--mini" aria-hidden="true"><span class="pk-pv-barre pk-pv--{{ m.pv.niveau }}" style="width: {{ m.pv.pourcentage }}%"></span></span>
+          </button>
+        {% endfor %}
+      </div>
+      {% if battle.phase == "choice" %}
+        <button class="pk-commande pk-commande--discrete" type="button" data-fermer data-nav>Retour aux attaques</button>
+      {% endif %}
+    </fieldset>
+
+    {% if battle.phase == "choice" %}
+      <div class="pk-panneau pk-abandon" data-panneau="abandon">
+        <h2 class="pk-pupitre-titre">Abandonner le combat ?</h2>
+        <p class="pk-pupitre-texte">{% if duo %}Le joueur {{ attente|add:1 }} perd{% else %}Tu perds{% endif %} le combat tout de suite.</p>
+        <div class="pk-pupitre-actions">
+          <button class="pk-commande pk-commande--danger" type="submit" name="forfeit" value="1" data-nav>Oui, abandonner</button>
+          <button class="pk-commande" type="button" data-fermer data-nav>Non, continuer</button>
+        </div>
+      </div>
+    {% endif %}
+  </form>
+{% endif %}
+</div>

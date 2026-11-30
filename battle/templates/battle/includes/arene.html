@@ -1,0 +1,87 @@
+<div class="pk-combat" id="pk-combat" data-phase="{{ battle.phase }}" data-tour="{{ battle.turn }}"{% if attente is not None %} data-joueur="{{ attente }}"{% endif %}{% if duo %} data-duo{% endif %}>
+  <header class="pk-combat-barre">
+    <a class="pk-combat-quitter" href="{% url 'battle:selection' %}"><span aria-hidden="true">←</span> Quitter le combat</a>
+    <div class="pk-combat-statut" data-sync="statut">
+      <h1 class="pk-combat-titre">{% if battle.is_over %}Combat terminé{% elif battle.turn %}Tour {{ battle.turn }}{% else %}Début du combat{% endif %}<span> · {{ sous_titre }}</span></h1>
+      {% if duo and attente is not None %}
+        <p class="pk-combat-joueur pk-combat-joueur-{{ attente }}">Au tour du joueur {{ attente|add:1 }}</p>
+      {% endif %}
+    </div>
+    <div class="pk-combat-options" data-options hidden>
+      <button class="pk-option" type="button" data-option="son" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="pk-option-trait" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <span>Son</span>
+      </button>
+      <button class="pk-option" type="button" data-option="musique" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="pk-option-trait" d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
+        <span>Musique</span>
+      </button>
+      <button class="pk-option" type="button" data-option="vitesse" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6l8 6-8 6zM12 6l8 6-8 6z"/></svg>
+        <span>Vitesse ×2</span>
+      </button>
+      <button class="pk-option" type="button" data-option="filtre" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="pk-option-trait" d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg>
+        <span>Filtre écran</span>
+      </button>
+      <button class="pk-option" type="button" data-option="plein-ecran" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="pk-option-trait" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+        <span>Plein écran</span>
+      </button>
+      <span class="pk-manette" data-manette hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8h10a5 5 0 0 1 4.7 6.7l-1 2.8a2.5 2.5 0 0 1-4.3.6L15 16H9l-1.4 2.1a2.5 2.5 0 0 1-4.3-.6l-1-2.8A5 5 0 0 1 7 8z"/></svg>
+        Manette connectée
+      </span>
+    </div>
+  </header>
+
+  <div class="pk-console">
+    <div class="pk-ecran">
+      <div class="pk-scene">
+        <div class="pk-decor pk-ciel type-{{ camps.1.type }}" data-ciel aria-hidden="true"></div>
+        <div class="pk-decor pk-sol type-{{ camps.0.type }}" data-sol aria-hidden="true"></div>
+
+        {% for camp in camps %}
+          <div class="pk-camp pk-camp-{{ camp.role }}{% if camp.fighter.is_ko %} pk-camp--ko{% endif %}" data-camp="{{ camp.index }}">
+            <svg class="pk-socle type-{{ camp.type }}" data-socle viewBox="0 0 48 12" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+              <path class="pk-socle-bord" d="M14 0h20v1h-20zM8 1h32v1h-32zM5 2h38v1h-38zM2 3h44v1h-44zM1 4h46v1h-46zM0 5h48v1h-48zM0 6h48v1h-48zM1 7h46v1h-46zM2 8h44v1h-44zM5 9h38v1h-38zM8 10h32v1h-32zM14 11h20v1h-20z"/>
+              <path class="pk-socle-dessus" d="M14 1h20v1h-20zM8 2h32v1h-32zM6 3h36v1h-36zM5 4h38v1h-38zM6 5h36v1h-36zM8 6h32v1h-32zM14 7h20v1h-20z"/>
+            </svg>
+            <img class="pk-sprite" data-sprite data-id="{{ camp.fighter.id }}"
+                 src="{% if camp.role == 'joueur' %}{{ camp.fighter.sprite_back }}{% else %}{{ camp.fighter.sprite }}{% endif %}"
+                 alt="{{ camp.fighter.name }}" width="96" height="96">
+          </div>
+        {% endfor %}
+
+        {% for camp in camps %}
+          {% include "battle/includes/hud.html" %}
+        {% endfor %}
+
+        <div class="pk-effets" data-effets aria-hidden="true"></div>
+      </div>
+
+      <div class="pk-dialogue" data-dialogue>
+        <p class="pk-dialogue-texte" data-sync="dialogue">{{ invite }}</p>
+        <span class="pk-dialogue-suite" aria-hidden="true"></span>
+      </div>
+
+      {% include "battle/includes/fin.html" %}
+
+      <div class="pk-depart">
+        <svg class="pk-depart-balle" aria-hidden="true" focusable="false"><use href="#pk-balle"></use></svg>
+        <p class="pk-depart-titre">Combat</p>
+        <p class="pk-depart-sous-titre">{{ sous_titre }}</p>
+        <button class="pk-depart-bouton" type="button" data-commencer>{% if battle.turn %}Reprendre{% else %}Commencer{% endif %} le combat</button>
+        <p class="pk-depart-aide">Flèches et Entrée pour choisir, Échap pour revenir. Une manette marche aussi.</p>
+      </div>
+    </div>
+
+    <div class="pk-pupitre">
+      {% include "battle/includes/commandes.html" %}
+      {% include "battle/includes/journal.html" %}
+    </div>
+  </div>
+
+  {% include "battle/includes/equipes.html" %}
+  <p class="visually-hidden" aria-live="polite" data-annonce></p>
+</div>
