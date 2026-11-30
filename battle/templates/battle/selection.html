@@ -59,8 +59,20 @@
           <h2 class="pk-tirage-titre" id="titre-{{ equipe.cle }}">
             <span class="pk-titre-ia">{{ equipe.titres.0 }}</span><span class="pk-titre-duo">{{ equipe.titres.1 }}</span>
           </h2>
-          <button class="btn btn-outline-primary btn-sm" type="submit" name="tirer" value="{{ equipe.cle }}">Nouveau tirage</button>
+          {% if not equipe.source %}
+            <button class="btn btn-outline-primary btn-sm" type="submit" name="tirer" value="{{ equipe.cle }}">Nouveau tirage</button>
+          {% endif %}
         </header>
+        <div class="pk-tirage-choix">
+          <label class="pk-tirage-choix-label" for="equipe-{{ equipe.cle }}">Équipe</label>
+          <select class="form-select form-select-sm" id="equipe-{{ equipe.cle }}" name="equipe_{{ equipe.cle }}" data-choix-equipe="{{ equipe.cle }}">
+            <option value="">Tirage au hasard</option>
+            {% for t in equipes_enregistrees %}
+              <option value="{{ t.pk }}"{% if t.pk == equipe.source %} selected{% endif %}{% if not t.complete %} disabled{% endif %}>{{ t.nom }}{% if not t.complete %} ({{ t.nb }}/{{ taille_equipe }}, incomplète){% endif %}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-outline-secondary btn-sm" type="submit" name="choisir" value="{{ equipe.cle }}" data-sans-js>Choisir</button>
+        </div>
         <ol class="pk-tirage-liste">
           {% for pokemon in equipe.pokemons %}
             <li class="pk-tirage-pokemon type-{{ pokemon.types.0.slug }}">
@@ -82,7 +94,7 @@
 
   <div class="pk-preparation-action">
     <button class="btn btn-primary btn-lg" type="submit" name="lancer" value="1">Lancer le combat</button>
-    <p>Équipes tirées au hasard parmi les 251 Pokémon. Les équipes enregistrées s'ajouteront ici avec la gestion des équipes.</p>
+    <p>Choisis une équipe enregistrée ou laisse le hasard tirer 5 Pokémon. Seules les équipes complètes ({{ taille_equipe }} Pokémon) peuvent combattre : <a href="{% url 'teams:liste' %}">gérer les équipes</a>.</p>
   </div>
 </form>
 
@@ -97,3 +109,5 @@
   </ul>
 </details>
 {% endblock %}
+
+{% block extra_js %}<script src="{% static 'battle/js/selection.js' %}"></script>{% endblock %}
