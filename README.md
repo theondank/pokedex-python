@@ -2,6 +2,9 @@
 
 Pokédex web en Django : consultation des Pokémon (données PokéAPI), équipes de 5 et combats.
 
+- [Installation](#installation) : mettre le projet en route.
+- [Utilisation](#utilisation) : guide du site, page par page.
+
 ## Prérequis
 
 - Python 3.10 à 3.13 ([télécharger](https://www.python.org/downloads/))
@@ -143,6 +146,79 @@ python manage.py runserver
 Ouvrir http://127.0.0.1:8000 dans le navigateur.
 
 Arrêter le serveur avec `Ctrl + C`. Pour les lancements suivants, il suffit de réactiver le venv (étape 2) puis de relancer `runserver` : les données restent en base.
+
+## Utilisation
+
+Le site a trois rubriques, toujours accessibles dans la barre du haut : **Pokédex**, **Équipes** et **Combat**. La barre de recherche est présente sur toutes les pages.
+
+### 1. Parcourir le Pokédex
+
+![Liste des Pokémon avec les filtres par type](docs/captures/1-pokedex.png)
+
+- La page d'accueil affiche les 251 Pokémon, 24 par page. Les boutons en bas de page changent de page.
+- **Filtrer par type** : cliquer sur un type (Feu, Eau…). « Tous » retire le filtre.
+- **Trier** : choisir un ordre dans « Trier par » (numéro, nom, stat totale), puis cliquer sur « Trier ».
+- **Rechercher** : taper un nom ou un numéro dans la barre du haut.
+  - Des suggestions apparaissent pendant la saisie. Les flèches haut et bas les parcourent, Entrée ouvre la fiche, Échap ferme la liste.
+  - Le nom anglais marche aussi (« charizard » trouve Dracaufeu).
+  - S'il n'y a qu'un seul résultat, la fiche s'ouvre directement.
+- La recherche, le filtre et le tri se combinent.
+
+### 2. Consulter une fiche
+
+![Fiche de Dracaufeu](docs/captures/2-fiche.png)
+
+- Cliquer sur une carte ouvre la fiche du Pokémon.
+- **Normal / Shiny**, sous l'image, affiche la version chromatique.
+- Les boutons **N° 005** et **N° 007** passent au Pokémon précédent ou suivant. **← Retour au Pokédex** revient à la liste.
+- La fiche présente :
+  - l'**étiquette** : taille, poids, talents, origine ;
+  - le **gabarit** : la taille comparée à un humain de 1,70 m ;
+  - les **statistiques de base**, comparées à la moyenne des 251 Pokémon ;
+  - les **sensibilités aux types** : les attaques qui lui font ×4, ×2, ×½, ×¼ ou aucun dégât.
+- **Ajouter à l'équipe** : choisir une équipe dans la liste, puis cliquer sur le bouton. Les équipes complètes ou qui ont déjà ce Pokémon ne sont pas proposées.
+
+### 3. Composer ses équipes
+
+![Page des équipes](docs/captures/3-equipes.png)
+
+Règles d'une équipe :
+
+- 5 Pokémon au maximum ;
+- pas deux fois le même Pokémon.
+
+Actions :
+
+- **Nouvelle équipe** : donner un nom, puis ajouter des Pokémon.
+- **Équipe aléatoire** : crée une équipe complète de 5 Pokémon tirés au hasard.
+- **Modifier** ouvre l'éditeur de l'équipe :
+  - la liste de tous les Pokémon s'affiche ;
+  - le champ de recherche la filtre pendant la saisie ;
+  - **Ajouter** place le Pokémon dans la première case libre ;
+  - **Retirer**, sous un membre, libère sa case ;
+  - **Renommer** change le nom de l'équipe.
+- **Supprimer** demande une confirmation. Les Pokémon restent dans le Pokédex.
+
+### 4. Lancer un combat
+
+![Préparation d'un combat](docs/captures/4-combat.png)
+
+1. **Choisir l'adversaire** :
+   - **Contre l'IA** : niveau **Novice** (joue au hasard) ou **Stratège** (vise les faiblesses et change de Pokémon quand il est en danger) ;
+   - **À deux, sur le même écran** : les joueurs choisissent chacun leur tour.
+2. **Choisir les équipes** : pour chaque camp, prendre une équipe enregistrée dans la liste « Équipe », ou garder le tirage au hasard. **Nouveau tirage** refait une équipe au hasard. Seules les équipes complètes (5 Pokémon) peuvent combattre.
+3. Cliquer sur **Lancer le combat**.
+
+Pendant le combat :
+
+- À chaque tour, choisir une **attaque** ou **Changer de Pokémon**.
+- Les changements passent en premier, puis le Pokémon le plus rapide attaque.
+- L'efficacité de chaque attaque est indiquée (×2, ×½, ×0…) et le journal raconte le tour.
+- Quand un Pokémon est K.O., on choisit celui qui le remplace.
+- Le premier camp qui n'a plus de Pokémon perd. **Abandonner** met fin au combat tout de suite.
+- À la fin, **Rejouer** relance avec les mêmes équipes, **Nouveau combat** revient à la préparation.
+
+Règles détaillées du combat : [docs/combat.md](docs/combat.md).
 
 
 ## Contribuer
