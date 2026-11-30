@@ -1658,3 +1658,20 @@
     transition: none;
   }
 }
+
+/* FIGHT-3 : choix de l'équipe de chaque camp */
+.pk-tirage-choix {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.pk-tirage-choix-label {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--pk-ink-soft);
+}
+
+.pk-tirage-choix .form-select { flex: 1 1 auto; min-width: 0; }

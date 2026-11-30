@@ -1,7 +1,11 @@
 import json
 import random
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
+
+from pokedex.models import Pokemon, PokemonType, Type, TypeEffectiveness
+from teams.models import Team, TeamMember
 
 from . import ai
 from .engine import Battle, Fighter, damage, effectiveness, level_stats
@@ -119,3 +123,62 @@ class AiTests(SimpleTestCase):
         ]
         battle, _ = Battle.new([team("J1", player), team("IA", computer, controller="ai")], CHART)
         self.assertEqual(ai.choose_action(battle, 1, ai.STRATEGE), {"type": "move", "index": 1})
+
+
+class LancerUnCombatTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        feu = Type.objects.create(id=10, nom="fire", nom_fr="Feu")
+        eau = Type.objects.create(id=11, nom="water", nom_fr="Eau")
+        TypeEffectiveness.objects.create(attacking_type=eau, defending_type=feu, multiplier=2)
+        for numero in range(1, 13):
+            pokemon = Pokemon.objects.create(
+                id=numero, nom=f"poke{numero}", nom_fr=f"Poké{numero}", taille=1, poids=10,
+                hp=60, attack=60, defense=60, sp_attack=60, sp_defense=60, speed=50 + numero,
+                sprite="https://example.com/s.png",
+            )
+            PokemonType.objects.create(pokemon=pokemon, type=feu if numero % 2 else eau, slot=1)
+        cls.complete = Team.objects.create(nom="Complète")
+        for position, numero in enumerate(range(1, 6), start=1):
+            TeamMember.objects.create(team=cls.complete, pokemon_id=numero, position=position)
+        cls.incomplete = Team.objects.create(nom="Incomplète")
+        TeamMember.objects.create(team=cls.incomplete, pokemon_id=6, position=1)
+
+    def setUp(self):
+        self.url = reverse("battle:selection")
+
+    def test_la_page_liste_les_equipes_et_grise_les_incompletes(self):
+        reponse = self.client.get(self.url)
+        self.assertContains(reponse, f'<option value="{self.complete.pk}">Complète</option>', html=True)
+        self.assertContains(reponse, "Incomplète (1/5, incomplète)")
+        self.assertContains(reponse, f'value="{self.incomplete.pk}" disabled')
+
+    def test_choisir_une_equipe_complete(self):
+        self.client.get(self.url)
+        self.client.post(self.url, {"equipe_j1": self.complete.pk, "choisir": "j1"})
+        setup = self.client.session["combat_preparation"]
+        self.assertEqual(setup["j1"], [1, 2, 3, 4, 5])
+        self.assertEqual(setup["source_j1"], self.complete.pk)
+
+    def test_equipe_incomplete_refusee(self):
+        self.client.get(self.url)
+        self.client.post(self.url, {"equipe_j1": self.incomplete.pk, "choisir": "j1"})
+        self.assertIsNone(self.client.session["combat_preparation"]["source_j1"])
+
+    def test_meme_equipe_des_deux_cotes_jusqu_a_l_arene(self):
+        self.client.get(self.url)
+        reponse = self.client.post(self.url, {
+            "mode": "duo", "equipe_j1": self.complete.pk, "equipe_j2": self.complete.pk, "lancer": "1",
+        })
+        self.assertRedirects(reponse, reverse("battle:arene"))
+        combat = self.client.session["combat"]["battle"]
+        self.assertEqual(json.dumps(combat, ensure_ascii=False).count('"Poké1"'), 2)
+
+    def test_equipe_supprimee_repasse_au_hasard(self):
+        self.client.get(self.url)
+        self.client.post(self.url, {"equipe_j1": self.complete.pk, "choisir": "j1"})
+        self.complete.membres.filter(position=5).delete()
+        self.client.get(self.url)
+        setup = self.client.session["combat_preparation"]
+        self.assertIsNone(setup["source_j1"])
+        self.assertEqual(len(setup["j1"]), 5)
