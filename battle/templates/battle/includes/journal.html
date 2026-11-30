@@ -1,0 +1,13 @@
+<section class="pk-journal" data-sync="journal" aria-labelledby="pk-journal-titre">
+  <h2 class="pk-journal-titre" id="pk-journal-titre">Journal du combat</h2>
+  <ol class="pk-journal-tours">
+    {% for entree in journal %}
+      <li class="pk-journal-tour">
+        <h3>{% if entree.turn %}Tour {{ entree.turn }}{% else %}Début du combat{% endif %}</h3>
+        <ul>
+          {% for ligne in entree.lines %}<li>{{ ligne }}</li>{% endfor %}
+        </ul>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
