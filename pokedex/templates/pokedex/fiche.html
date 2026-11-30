@@ -1,7 +1,8 @@
 {% extends "pokedex/base.html" %}
-{% load static %}
+{% load static equipes %}
 
 {% block title %}{{ pokemon.nom_fr }} · Pokédex{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'teams/css/equipes.css' %}">{% endblock %}
 
 {% block body_class %} pk-page-fiche type-{{ pokemon.types_ordonnes.0.type.nom }}{% endblock %}
 
@@ -67,8 +68,7 @@
       </figure>
       {% endif %}
       <div class="pk-actions">
-        <button class="btn btn-primary" type="button" disabled>Ajouter à une équipe</button>
-        <span class="pk-actions-note">Disponible avec la gestion des équipes</span>
+        {% ajout_equipe pokemon %}
       </div>
     </div>
   </header>

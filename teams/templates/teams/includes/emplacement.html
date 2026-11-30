@@ -1,0 +1,32 @@
+{% comment %}
+Une case d'équipe.
+  membre   : un TeamMember (pokemon.types_ordonnes préchargé) ou None si la case est libre
+  editable : affiche le bouton « Retirer »
+{% endcomment %}{% if membre %}{% with p=membre.pokemon principal=membre.pokemon.types_ordonnes.0.type %}
+<div class="pk-slot type-{{ principal.nom }}">
+  <a class="pk-slot-lien" href="{% url 'pokedex:fiche' p.id %}">
+    <span class="pk-slot-art">
+      <svg class="pk-slot-wm" aria-hidden="true" focusable="false"><use href="#type-icon-{{ principal.nom }}"></use></svg>
+      <img src="{{ p.artwork|default:p.sprite }}" alt="" width="88" height="88" loading="lazy">
+    </span>
+    <span class="pk-slot-numero">#{{ p.id|stringformat:"03d" }}</span>
+    <span class="pk-slot-nom">{{ p.nom_fr }}</span>
+  </a>
+  <span class="pk-slot-types">
+    {% for pt in p.types_ordonnes %}{% include "pokedex/includes/type_badge.html" with slug=pt.type.nom label=pt.type.nom_fr %}{% endfor %}
+  </span>
+  {% if editable %}
+  <form method="post" action="{% url 'teams:retirer' membre.pk %}">
+    {% csrf_token %}
+    <button class="btn btn-sm btn-outline-secondary w-100" type="submit">Retirer<span class="visually-hidden"> {{ p.nom_fr }}</span></button>
+  </form>
+  {% endif %}
+</div>
+{% endwith %}{% else %}
+<div class="pk-slot pk-slot--libre">
+  <svg class="pk-slot-ball" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <circle cx="16" cy="16" r="14"/><path d="M2 16h9.5M20.5 16H30"/><circle cx="16" cy="16" r="4.5"/>
+  </svg>
+  <span>Case libre</span>
+</div>
+{% endif %}

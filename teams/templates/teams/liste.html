@@ -1,0 +1,55 @@
+{% extends "pokedex/base.html" %}
+{% load static %}
+
+{% block title %}Équipes · Pokédex{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'teams/css/equipes.css' %}">{% endblock %}
+
+{% block content %}
+<header class="mb-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <h1 class="pk-page-title">Équipes</h1>
+    <p class="pk-lead">{{ equipes|length }} équipe{{ equipes|length|pluralize }} · {{ taille_equipe }} Pokémon maximum par équipe</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <form method="post" action="{% url 'teams:aleatoire' %}">
+      {% csrf_token %}
+      <button class="btn btn-outline-primary" type="submit">Équipe aléatoire</button>
+    </form>
+    <a class="btn btn-primary" href="{% url 'teams:creer' %}">Nouvelle équipe</a>
+  </div>
+</header>
+
+{% if equipes %}
+<ul class="pk-equipes list-unstyled">
+  {% for equipe in equipes %}
+  <li class="pk-equipe">
+    <div class="pk-equipe-entete">
+      <h2 class="pk-equipe-nom"><a href="{% url 'teams:editer' equipe.pk %}">{{ equipe.nom }}</a></h2>
+      <span class="pk-equipe-compte{% if equipe.est_complete %} pk-equipe-compte--complete{% endif %}">{{ equipe.nb_membres }}/{{ taille_equipe }}</span>
+    </div>
+    <ol class="pk-emplacements" aria-label="Membres de {{ equipe.nom }}">
+      {% for membre in equipe.emplacements %}
+        <li>{% include "teams/includes/emplacement.html" %}</li>
+      {% endfor %}
+    </ol>
+    <div class="pk-equipe-pied">
+      <p class="mb-0">Total des stats de base : <strong>{{ equipe.total_stats }}</strong></p>
+      <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'teams:editer' equipe.pk %}">Modifier<span class="visually-hidden"> {{ equipe.nom }}</span></a>
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'teams:supprimer' equipe.pk %}">Supprimer<span class="visually-hidden"> {{ equipe.nom }}</span></a>
+      </div>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="pk-vide">
+  <svg class="pk-vide-ball" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <circle cx="16" cy="16" r="14"/><path d="M2 16h9.5M20.5 16H30"/><circle cx="16" cy="16" r="4.5"/>
+  </svg>
+  <h2 class="h4">Aucune équipe pour l'instant</h2>
+  <p class="pk-lead mx-auto">Crée une équipe et choisis ses {{ taille_equipe }} Pokémon, ou laisse le hasard faire.</p>
+  <a class="btn btn-primary mt-3" href="{% url 'teams:creer' %}">Créer ma première équipe</a>
+</div>
+{% endif %}
+{% endblock %}
