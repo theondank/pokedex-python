@@ -1,4 +1,4 @@
-{% if equipes %}
+{% if disponibles %}
 <form method="post" action="{% url 'teams:ajouter' %}" class="pk-ajout-fiche">
   {% csrf_token %}
   <input type="hidden" name="pokemon" value="{{ pokemon.id }}">
@@ -11,6 +11,9 @@
   </select>
   <button class="btn btn-primary text-nowrap" type="submit">Ajouter à l'équipe</button>
 </form>
+{% elif equipes %}
+<a class="btn btn-primary" href="{% url 'teams:creer' %}">Créer une équipe</a>
+<span class="pk-actions-note">Tes équipes sont complètes ou contiennent déjà {{ pokemon.nom_fr }}. <a href="{% url 'teams:liste' %}">Gérer les équipes</a></span>
 {% else %}
 <a class="btn btn-primary" href="{% url 'teams:creer' %}">Créer une équipe</a>
 <span class="pk-actions-note">Aucune équipe pour l'instant</span>

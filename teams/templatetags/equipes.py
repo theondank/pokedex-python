@@ -19,6 +19,7 @@ def ajout_equipe(context, pokemon):
     return {
         "pokemon": pokemon,
         "equipes": equipes,
+        "disponibles": any(not e["complete"] and not e["deja"] for e in equipes),
         "taille_equipe": TAILLE_EQUIPE,
         "request": context.get("request"),
     }
