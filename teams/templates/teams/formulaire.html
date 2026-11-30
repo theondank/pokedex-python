@@ -1,0 +1,28 @@
+{% extends "pokedex/base.html" %}
+{% load static %}
+
+{% block title %}{% if equipe %}Renommer {{ equipe.nom }}{% else %}Nouvelle équipe{% endif %} · Pokédex{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'teams/css/equipes.css' %}">{% endblock %}
+
+{% block content %}
+<div class="pk-formulaire">
+  <a class="pk-retour" href="{% if equipe %}{% url 'teams:editer' equipe.pk %}{% else %}{% url 'teams:liste' %}{% endif %}">← {% if equipe %}Retour à l'équipe{% else %}Toutes les équipes{% endif %}</a>
+  <h1 class="pk-page-title mt-2">{% if equipe %}Renommer l'équipe{% else %}Nouvelle équipe{% endif %}</h1>
+
+  <form method="post" class="card mt-3" novalidate>
+    <div class="card-body">
+      {% csrf_token %}
+      <label class="form-label fw-semibold" for="{{ form.nom.id_for_label }}">{{ form.nom.label }}</label>
+      <input type="text" name="{{ form.nom.html_name }}" id="{{ form.nom.id_for_label }}"
+             class="form-control{% if form.nom.errors %} is-invalid{% endif %}"
+             value="{{ form.nom.value|default_if_none:'' }}" maxlength="50" required autofocus autocomplete="off"
+             {% if form.nom.errors %}aria-describedby="erreur-nom" aria-invalid="true"{% endif %}>
+      {% for erreur in form.nom.errors %}<div class="invalid-feedback" id="erreur-nom">{{ erreur }}</div>{% endfor %}
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn btn-primary" type="submit">{% if equipe %}Renommer{% else %}Créer l'équipe{% endif %}</button>
+        <a class="btn btn-outline-secondary" href="{% if equipe %}{% url 'teams:editer' equipe.pk %}{% else %}{% url 'teams:liste' %}{% endif %}">Annuler</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

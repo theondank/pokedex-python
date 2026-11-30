@@ -210,11 +210,8 @@ def fiche(request, pokemon_id):
     })
 
 
-def recherche_api(request):
-    q = request.GET.get("q", "").strip()
-    if not q:
-        return JsonResponse({"resultats": []})
-    pokemons = (
+def recherche_classee(q):
+    return (
         Pokemon.objects.filter(filtre_recherche(q))
         .annotate(rang=Case(
             When(nom_fr__iexact=q, then=0),
@@ -222,8 +219,14 @@ def recherche_api(request):
             default=2,
         ))
         .order_by("rang", "id")
-        .only("id", "nom_fr", "nom", "sprite")[:SUGGESTIONS_MAX]
     )
+
+
+def recherche_api(request):
+    q = request.GET.get("q", "").strip()
+    if not q:
+        return JsonResponse({"resultats": []})
+    pokemons = recherche_classee(q).only("id", "nom_fr", "nom", "sprite")[:SUGGESTIONS_MAX]
     resultats = [
         {
             "id": pokemon.id,

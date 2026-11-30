@@ -1,0 +1,26 @@
+{% extends "pokedex/base.html" %}
+{% load static %}
+
+{% block title %}Supprimer {{ equipe.nom }} · Pokédex{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'teams/css/equipes.css' %}">{% endblock %}
+
+{% block content %}
+<div class="pk-formulaire">
+  <a class="pk-retour" href="{% url 'teams:liste' %}">← Toutes les équipes</a>
+  <h1 class="pk-page-title mt-2">Supprimer « {{ equipe.nom }} » ?</h1>
+
+  <div class="card mt-3">
+    <div class="card-body">
+      <p class="mb-3">L'équipe et ses {{ equipe.nb_membres }} Pokémon seront retirés. Les Pokémon restent dans le Pokédex. Cette action est définitive.</p>
+      <ol class="pk-emplacements pk-emplacements--compact" aria-label="Membres de {{ equipe.nom }}">
+        {% for membre in equipe.emplacements %}<li>{% include "teams/includes/emplacement.html" %}</li>{% endfor %}
+      </ol>
+      <form method="post" class="d-flex gap-2 mt-4">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit">Supprimer l'équipe</button>
+        <a class="btn btn-outline-secondary" href="{% url 'teams:liste' %}">Annuler</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
