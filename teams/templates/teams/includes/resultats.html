@@ -1,0 +1,60 @@
+{% comment %}
+Liste des Pokémon de l'éditeur d'équipe, avec pagination.
+Rendue dans la page, ou seule (?fragment=1) quand editeur.js la recharge pendant la saisie.
+{% endcomment %}
+<p class="pk-resultats-compte" id="pk-resultats-compte">
+  {% if q %}{{ page.paginator.count }} résultat{{ page.paginator.count|pluralize }} pour « {{ q }} »{% else %}{{ page.paginator.count }} Pokémon{% endif %}
+  {% if page.has_other_pages %} · page {{ page.number }} sur {{ page.paginator.num_pages }}{% endif %}
+</p>
+
+{% if resultats %}
+<ul class="pk-resultats">
+  {% for pokemon, deja in resultats %}
+  <li class="pk-resultat{% if deja %} pk-resultat--deja{% endif %}">
+    <span class="pk-resultat-numero">#{{ pokemon.id|stringformat:"03d" }}</span>
+    <img src="{{ pokemon.sprite|default:pokemon.artwork }}" alt="" width="48" height="48" loading="lazy">
+    <a class="pk-resultat-nom" href="{% url 'pokedex:fiche' pokemon.id %}">{{ pokemon.nom_fr }}</a>
+    <span class="pk-resultat-types">
+      {% for pt in pokemon.types_ordonnes %}{% include "pokedex/includes/type_badge.html" with slug=pt.type.nom label=pt.type.nom_fr %}{% endfor %}
+    </span>
+    {% if deja %}
+      <span class="pk-resultat-etat">Dans l'équipe</span>
+    {% elif not equipe.est_complete %}
+      <form method="post" action="{% url 'teams:ajouter' %}">
+        {% csrf_token %}
+        <input type="hidden" name="team" value="{{ equipe.pk }}">
+        <input type="hidden" name="pokemon" value="{{ pokemon.id }}">
+        <input type="hidden" name="next" value="{{ retour }}">
+        <button class="btn btn-sm btn-outline-primary" type="submit">Ajouter<span class="visually-hidden"> {{ pokemon.nom_fr }}</span></button>
+      </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+
+{% if page.has_other_pages %}
+<nav class="mt-4" aria-label="Pages de la liste">
+  <ul class="pagination pagination-sm justify-content-center flex-wrap">
+    {% if page.has_previous %}
+      <li class="page-item"><a class="page-link" href="{% querystring params page=page.previous_page_number %}">Précédent</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">Précédent</span></li>
+    {% endif %}
+    {% for numero in page.paginator.page_range %}
+      {% if numero == page.number %}
+        <li class="page-item active"><span class="page-link" aria-current="page">{{ numero }}</span></li>
+      {% else %}
+        <li class="page-item"><a class="page-link" href="{% querystring params page=numero %}">{{ numero }}</a></li>
+      {% endif %}
+    {% endfor %}
+    {% if page.has_next %}
+      <li class="page-item"><a class="page-link" href="{% querystring params page=page.next_page_number %}">Suivant</a></li>
+    {% else %}
+      <li class="page-item disabled"><span class="page-link">Suivant</span></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+{% else %}
+  <p class="pk-actions-note mb-0">Aucun Pokémon trouvé pour « {{ q }} ».</p>
+{% endif %}

@@ -1,0 +1,50 @@
+{% extends "pokedex/base.html" %}
+{% load static %}
+
+{% block title %}{{ equipe.nom }} · Équipes · Pokédex{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'teams/css/equipes.css' %}">{% endblock %}
+
+{% block content %}
+<a class="pk-retour" href="{% url 'teams:liste' %}">← Toutes les équipes</a>
+
+<header class="mt-2 mb-4 d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <h1 class="pk-page-title">{{ equipe.nom }}</h1>
+    <p class="pk-lead">{{ equipe.nb_membres }}/{{ taille_equipe }} Pokémon · total des stats de base : {{ equipe.total_stats }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'teams:renommer' equipe.pk %}">Renommer</a>
+    <a class="btn btn-outline-secondary" href="{% url 'teams:supprimer' equipe.pk %}">Supprimer</a>
+  </div>
+</header>
+
+<section class="pk-equipe" aria-labelledby="titre-membres">
+  <h2 class="pk-bloc-titre" id="titre-membres">Membres</h2>
+  <ol class="pk-emplacements">
+    {% for membre in equipe.emplacements %}
+      <li>{% include "teams/includes/emplacement.html" with editable=True %}</li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="pk-equipe mt-4" aria-labelledby="titre-ajout">
+  <h2 class="pk-bloc-titre" id="titre-ajout">Ajouter un Pokémon</h2>
+  {% if equipe.est_complete %}
+    <p class="pk-actions-note mb-3">L'équipe est complète. Retire un Pokémon pour en ajouter un autre.</p>
+  {% endif %}
+  <form method="get" class="pk-ajout-recherche" role="search" data-editeur-recherche>
+    <label class="visually-hidden" for="recherche-equipe">Filtrer par nom ou numéro</label>
+    <input class="form-control" type="search" id="recherche-equipe" name="q" value="{{ q }}"
+           placeholder="Filtrer par nom ou numéro (ex. Pikachu, 25)" autocomplete="off"
+           aria-controls="pk-resultats-zone">
+    <button class="btn btn-primary" type="submit">Chercher</button>
+  </form>
+
+  <p class="visually-hidden" id="pk-editeur-statut" aria-live="polite"></p>
+  <div id="pk-resultats-zone">
+    {% include "teams/includes/resultats.html" %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'teams/js/editeur.js' %}"></script>{% endblock %}

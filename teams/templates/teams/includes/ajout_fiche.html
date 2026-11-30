@@ -1,0 +1,17 @@
+{% if equipes %}
+<form method="post" action="{% url 'teams:ajouter' %}" class="pk-ajout-fiche">
+  {% csrf_token %}
+  <input type="hidden" name="pokemon" value="{{ pokemon.id }}">
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <label class="visually-hidden" for="ajout-equipe">Équipe</label>
+  <select class="form-select" id="ajout-equipe" name="team" required>
+    {% for e in equipes %}
+      <option value="{{ e.equipe.pk }}"{% if e.complete or e.deja %} disabled{% endif %}>{{ e.equipe.nom }} ({{ e.nb }}/{{ taille_equipe }}){% if e.deja %} · déjà dedans{% elif e.complete %} · complète{% endif %}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-primary text-nowrap" type="submit">Ajouter à l'équipe</button>
+</form>
+{% else %}
+<a class="btn btn-primary" href="{% url 'teams:creer' %}">Créer une équipe</a>
+<span class="pk-actions-note">Aucune équipe pour l'instant</span>
+{% endif %}
