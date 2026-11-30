@@ -4,9 +4,17 @@ Pokédex web en Django : consultation des Pokémon (données PokéAPI), équipes
 
 ## Prérequis
 
-- Python 3.10 à 3.13
+- Python 3.10 à 3.13 ([télécharger](https://www.python.org/downloads/))
 - PostgreSQL 14 ou plus récent ([télécharger](https://www.postgresql.org/download/)) : retenir le mot de passe de l'utilisateur `postgres` et le port choisis à l'installation (5432 par défaut)
 - Git
+- Une connexion Internet pour l'import des données depuis [PokéAPI](https://pokeapi.co/) (étape 7)
+
+Vérifier les versions installées :
+
+```bash
+python --version      # Windows (python3 --version sur macOS / Linux)
+git --version
+```
 
 ## Installation
 
@@ -24,6 +32,12 @@ cd pokedex-python
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
+```
+
+Si PowerShell refuse d'exécuter le script (« l'exécution de scripts est désactivée »), autoriser les scripts locaux une fois pour toutes, puis relancer l'activation :
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
 **Windows (Git Bash)**
@@ -103,13 +117,33 @@ DB_PORT=5432
 python manage.py migrate
 ```
 
-### 7. Lancer le serveur
+### 7. Importer les données
+
+Deux commandes, à lancer dans cet ordre :
+
+```bash
+python manage.py import_types     # 18 types en français et table des faiblesses
+python manage.py import_pokemon   # 251 Pokémon (générations 1 et 2) avec talents et attaques
+```
+
+L'import des Pokémon interroge PokéAPI et prend quelques minutes. Pour un essai rapide, limiter le nombre de Pokémon :
+
+```bash
+python manage.py import_pokemon --limit 20
+```
+
+Les deux commandes peuvent être relancées sans créer de doublon (par exemple après une coupure réseau).
+
+### 8. Lancer le serveur
 
 ```bash
 python manage.py runserver
 ```
 
 Ouvrir http://127.0.0.1:8000 dans le navigateur.
+
+Arrêter le serveur avec `Ctrl + C`. Pour les lancements suivants, il suffit de réactiver le venv (étape 2) puis de relancer `runserver` : les données restent en base.
+
 
 ## Contribuer
 
